@@ -1,0 +1,11 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Sfida from '../../sections/Sfida.astro';
+import { sfidaCopy } from '../../lib/sfida';
+
+const lang = 'it' as const;
+---
+
+<BaseLayout lang={lang} title={sfidaCopy[lang].seoTitle}>
+  <Sfida lang={lang} />
+</BaseLayout>

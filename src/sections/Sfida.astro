@@ -1,0 +1,427 @@
+---
+// Pagina /{lang}/sfida/ — dove porta il QR del biglietto da visita Misuro.
+// Ordine: promessa → dato che giustifica la misura (Parsa et al. 2005) →
+// tre passaggi → modulo Google incorporato → domande → informativa privacy
+// (l'ancora #privacy è linkata dal modulo stesso).
+import { sfidaCopy, SFIDA_FORM_EMBED_URL, SURVIVAL } from '../lib/sfida';
+import { profile } from '../lib/profile';
+import type { Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const c = sfidaCopy[lang];
+const mailto = `mailto:${profile.email}?subject=${encodeURIComponent(c.form.subject)}`;
+const openUrl = SFIDA_FORM_EMBED_URL.replace('?embedded=true', '');
+
+// Curva di sopravvivenza: solo i punti misurati (apertura, 1 anno, 3 anni).
+const Y = (p: number) => 300 - p * 2.6;
+const X0 = 40, X1 = 280, X2 = 520, X3 = 760;
+const y0 = Y(SURVIVAL.open), y1 = Y(SURVIVAL.year1), y3 = Y(SURVIVAL.year3);
+const y2 = y1 + ((y3 - y1) * (X2 - X1)) / (X3 - X1);
+const curve = `0,${y0} ${X0},${y0} ${X1},${y1} ${X3},${y3} 800,${y3}`;
+const lost = `0,${y0} 800,${y0} 800,${y3} ${X3},${y3} ${X1},${y1} ${X0},${y0}`;
+const pct = (n: number) => `−${Math.round(100 - n)}%`;
+---
+
+<div class="sfida">
+
+<!-- PROMESSA -->
+<section class="hero">
+  <div class="wrap">
+    <p class="brand reveal"><span class="dot" aria-hidden="true"></span>Misuro</p>
+    <p class="kicker reveal">{c.kicker}</p>
+    <h1 class="reveal">{c.h1} <span class="muted">{c.h1Muted}</span></h1>
+    <p class="lead reveal">{c.lead}</p>
+    <a class="cta reveal" href="#modulo">{c.cta}</a>
+  </div>
+</section>
+
+<!-- DATO -->
+<section>
+  <div class="wrap">
+    <p class="kicker reveal">{c.stat.kicker}</p>
+    <h2 class="reveal">{c.stat.h2} <span class="muted">{c.stat.h2Muted}</span></h2>
+    <figure class="chart reveal">
+      <svg viewBox="0 0 800 225" role="img" aria-label={`${c.stat.h2} ${c.stat.h2Muted}`}>
+        <defs>
+          <pattern id="sfida-hatch" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+            <line x1="0" y1="0" x2="0" y2="9" stroke="currentColor" stroke-width="1.2" opacity="0.45" />
+          </pattern>
+        </defs>
+        <polygon points={lost} fill="url(#sfida-hatch)" />
+        <g stroke="currentColor" stroke-width="1" stroke-dasharray="4 4" opacity="0.7">
+          <line x1={X1} y1={y0} x2={X1} y2={y1} />
+          <line x1={X2} y1={y0} x2={X2} y2={y2} />
+          <line x1={X3} y1={y0} x2={X3} y2={y3} />
+        </g>
+        <line x1="0" y1={y0} x2="800" y2={y0} stroke="currentColor" stroke-width="1" />
+        <polyline points={curve} fill="none" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round" />
+        <g class="pts">
+          <circle cx={X0} cy={y0} r="8" />
+          <circle cx={X1} cy={y1} r="8" />
+          <circle cx={X3} cy={y3} r="8" />
+        </g>
+        <g class="yr">
+          <text x={X0} y={y0 - 14}>{c.stat.y0}</text>
+          <text x={X1} y={y0 - 14} text-anchor="middle">{c.stat.y1}</text>
+          <text x={X3} y={y0 - 14} text-anchor="end">{c.stat.y3}</text>
+        </g>
+      </svg>
+      <div class="figures">
+        <p><strong>{pct(SURVIVAL.year1)}</strong><span>{c.stat.lost1}</span></p>
+        <p><strong>{pct(SURVIVAL.year3)}</strong><span>{c.stat.lost3}</span></p>
+      </div>
+      <figcaption>{c.stat.source}</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- PASSAGGI -->
+<section>
+  <div class="wrap">
+    <p class="kicker reveal">{c.steps.kicker}</p>
+    <h2 class="reveal">{c.steps.h2}</h2>
+    <ol class="steps">
+      {c.steps.items.map((s, i) => (
+        <li class="reveal" style={`--delay:${i * 90}ms`}>
+          <span class="num">{String(i + 1).padStart(2, '0')}</span>
+          <h3>{s.t}</h3>
+          <p>{s.d}</p>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<!-- MODULO -->
+<section id="modulo">
+  <div class="wrap">
+    <p class="kicker reveal">{c.form.kicker}</p>
+    <h2 class="reveal">{c.form.h2}</h2>
+    <p class="lead reveal">{c.form.lead}</p>
+    {SFIDA_FORM_EMBED_URL ? (
+      <div class="form-frame reveal">
+        <iframe src={SFIDA_FORM_EMBED_URL} title={c.form.h2} loading="lazy">…</iframe>
+      </div>
+      <a class="small-link" href={openUrl} target="_blank" rel="noopener">{c.form.open}</a>
+    ) : (
+      <div class="form-fallback reveal">
+        <p>{c.form.fallback}</p>
+        <a class="cta" href={mailto}>{c.form.fallbackCta}</a>
+      </div>
+    )}
+  </div>
+</section>
+
+<!-- DOMANDE -->
+<section>
+  <div class="wrap">
+    <p class="kicker reveal">{c.faq.kicker}</p>
+    <h2 class="reveal">{c.faq.h2}</h2>
+    <div class="reveal">
+      {c.faq.items.map((f) => (
+        <details>
+          <summary>{f.q}</summary>
+          <p>{f.a}</p>
+        </details>
+      ))}
+    </div>
+    <a class="small-link" href={`/${lang}/metodo/`}>{c.faq.more}</a>
+  </div>
+</section>
+
+<!-- PRIVACY -->
+<section id="privacy">
+  <div class="wrap">
+    <p class="kicker">{c.privacy.kicker}</p>
+    <h2>{c.privacy.h2}</h2>
+    <ul class="kv">
+      {c.privacy.rows.map((r) => (
+        <li><span>{r.k}</span><span>{r.v}</span></li>
+      ))}
+    </ul>
+    <p class="note">{c.privacy.note}</p>
+  </div>
+</section>
+
+</div>
+
+<style>
+  .wrap {
+    max-width: var(--content-max-width);
+    margin: 0 auto;
+    padding: 0 var(--space-4);
+  }
+  section {
+    padding: var(--space-12) 0;
+    border-top: 1px solid var(--color-border);
+    scroll-margin-top: var(--space-8);
+  }
+  .hero {
+    border-top: 0;
+    padding-top: var(--space-8);
+  }
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-size: var(--text-h3);
+    font-weight: var(--weight-bold);
+    letter-spacing: -0.01em;
+    margin: 0 0 var(--space-1);
+  }
+  .dot {
+    width: 0.6rem;
+    height: 0.6rem;
+    border-radius: 50%;
+    background: var(--color-accent);
+    box-shadow: 0 0 0 0 rgb(198 255 61 / 0.7);
+    animation: breathe 2.6s ease-out infinite;
+  }
+  @keyframes breathe {
+    70% { box-shadow: 0 0 0 0.6rem rgb(198 255 61 / 0); }
+    100% { box-shadow: 0 0 0 0 rgb(198 255 61 / 0); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .dot { animation: none; }
+  }
+  .kicker {
+    font-size: var(--text-meta);
+    font-weight: var(--weight-bold);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--color-text-muted);
+    margin: 0 0 var(--space-2);
+  }
+  h1 {
+    font-size: var(--text-h1);
+    letter-spacing: -0.03em;
+    line-height: 0.98;
+    max-width: 14ch;
+    margin-bottom: var(--space-3);
+  }
+  h2 {
+    font-size: var(--text-h2);
+    letter-spacing: -0.02em;
+    max-width: 20ch;
+    margin-bottom: var(--space-4);
+  }
+  h3 {
+    font-size: var(--text-h3);
+    letter-spacing: -0.01em;
+    margin: var(--space-1) 0;
+  }
+  .muted {
+    color: var(--color-text-muted);
+  }
+  .lead {
+    font-size: var(--text-h3);
+    color: var(--color-text-muted);
+    max-width: 46ch;
+    line-height: 1.3;
+    margin: 0 0 var(--space-4);
+  }
+  .cta {
+    display: inline-block;
+    font-weight: var(--weight-bold);
+    border: 1px solid var(--color-text);
+    padding: 0.7rem 1.4rem;
+    border-radius: 999px;
+    transition: background 0.2s, border-color 0.2s;
+  }
+  .cta:hover,
+  .cta:focus-visible {
+    background: var(--color-accent);
+    border-color: var(--color-accent);
+    color: var(--color-text);
+  }
+  .small-link {
+    display: inline-block;
+    margin-top: var(--space-3);
+    font-size: var(--text-meta);
+    font-weight: var(--weight-bold);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    border-bottom: 1px solid currentColor;
+    padding-bottom: 2px;
+  }
+
+  /* dato */
+  .chart {
+    margin: 0;
+    color: var(--color-text);
+  }
+  .chart svg {
+    width: 100%;
+    height: auto;
+    display: block;
+    overflow: visible;
+  }
+  .pts circle {
+    fill: var(--color-accent);
+    stroke: var(--color-text);
+    stroke-width: 2.5;
+  }
+  .yr text {
+    font-size: 18px;
+    font-weight: var(--weight-bold);
+    fill: currentColor;
+  }
+  .figures {
+    display: flex;
+    gap: var(--space-8);
+    flex-wrap: wrap;
+    margin-top: var(--space-4);
+  }
+  .figures p {
+    margin: 0;
+    display: grid;
+  }
+  .figures strong {
+    font-size: var(--text-display-small);
+    letter-spacing: -0.04em;
+    line-height: 1;
+  }
+  .figures span {
+    color: var(--color-text-muted);
+  }
+  figcaption {
+    margin-top: var(--space-3);
+    font-size: var(--text-meta);
+    color: var(--color-text-muted);
+    max-width: 70ch;
+  }
+
+  /* passaggi */
+  .steps {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-4);
+  }
+  .steps li {
+    border-top: 1px solid var(--color-text);
+    padding-top: var(--space-2);
+  }
+  .num {
+    font-size: var(--text-meta);
+    font-weight: var(--weight-bold);
+    letter-spacing: 0.08em;
+    color: var(--color-text-muted);
+  }
+  .steps p {
+    margin: 0;
+    color: var(--color-text-muted);
+    max-width: 36ch;
+  }
+
+  /* modulo */
+  .form-frame {
+    max-width: 760px;
+    border: 1px solid var(--color-border);
+    border-radius: 1rem;
+    overflow: hidden;
+    background: #fff;
+  }
+  .form-frame iframe {
+    width: 100%;
+    height: 1050px;
+    border: 0;
+    display: block;
+  }
+  .form-fallback {
+    max-width: 46ch;
+  }
+  .form-fallback p {
+    margin: 0 0 var(--space-3);
+  }
+
+  /* domande */
+  details {
+    border-top: 1px solid var(--color-border);
+    padding: var(--space-2) 0;
+    max-width: 70rem;
+  }
+  details:last-of-type {
+    border-bottom: 1px solid var(--color-border);
+  }
+  summary {
+    font-size: var(--text-h3);
+    font-weight: var(--weight-bold);
+    letter-spacing: -0.01em;
+    cursor: pointer;
+    list-style: none;
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-2);
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  summary::after {
+    content: '+';
+    font-weight: var(--weight-light);
+  }
+  details[open] summary::after {
+    content: '–';
+  }
+  details p {
+    margin: var(--space-1) 0 0;
+    color: var(--color-text-muted);
+    max-width: 70ch;
+  }
+
+  /* privacy */
+  #privacy h2 {
+    font-size: var(--text-h3);
+  }
+  .kv {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    max-width: 60rem;
+  }
+  .kv li {
+    display: grid;
+    grid-template-columns: 10rem minmax(0, 1fr);
+    gap: var(--space-2);
+    padding: var(--space-1) 0;
+    border-bottom: 1px solid var(--color-border);
+  }
+  .kv li span:first-child {
+    font-size: var(--text-meta);
+    font-weight: var(--weight-bold);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--color-text-muted);
+    padding-top: 0.15rem;
+  }
+  .note {
+    margin-top: var(--space-2);
+    color: var(--color-text-muted);
+  }
+
+  @media (max-width: 760px) {
+    .wrap {
+      padding: 0 16px;
+    }
+    .steps {
+      grid-template-columns: 1fr;
+    }
+    .figures {
+      gap: var(--space-4);
+    }
+    .kv li {
+      grid-template-columns: 1fr;
+      gap: 0.25rem;
+    }
+    .yr text {
+      font-size: 26px;
+    }
+  }
+</style>

@@ -6,6 +6,10 @@ export default defineConfig({
   site: 'https://adrianoparmentola.github.io',
   base: '/',
   trailingSlash: 'always',
+  // Indirizzo breve stampato nel QR del biglietto da visita Misuro.
+  redirects: {
+    '/sfida': '/it/sfida/',
+  },
   i18n: {
     locales: ['en', 'it', 'es'],
     defaultLocale: 'en',
