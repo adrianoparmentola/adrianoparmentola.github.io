@@ -68,6 +68,7 @@ const PLAN_REDESIGN_PATHS = {
       <div class="cta-row reveal">
         <a class="cta primary" href="#recorrido">{c.hero.cta}</a>
         <a class="cta" href={`/${lang}/contact/`}>{c.hero.ctaSecondary}</a>
+        <a class="cta sfida" href={`/${lang}/sfida/`}>{c.hero.sfida}</a>
       </div>
     </div>
     <div class="tags reveal" aria-labelledby="tags-label">
@@ -414,6 +415,7 @@ const PLAN_REDESIGN_PATHS = {
     <div class="reveal">
       <a class="cta primary" id="mailBtn" href={`mailto:adrianoparmentola03@gmail.com?subject=${encodeURIComponent(c.contact.subject)}`}>{c.contact.cta}</a>
       <p class="note">adrianoparmentola03@gmail.com</p>
+      <a class="sfida-link" href={`/${lang}/sfida/`}>{c.contact.sfida}</a>
     </div>
   </div>
 </section>
@@ -541,6 +543,26 @@ const PLAN_REDESIGN_PATHS = {
     background: var(--color-accent);
     border-color: var(--color-accent);
     color: var(--color-text);
+  }
+  /* sfida: pillola piena inchiostro, come la lingua attiva nella nav,
+     per non avere due bottoni lime affiancati */
+  .cta.sfida {
+    background: var(--color-text);
+    border-color: var(--color-text);
+    color: var(--color-bg);
+  }
+  .cta.sfida:hover,
+  .cta.sfida:focus-visible {
+    background: var(--color-accent);
+    border-color: var(--color-accent);
+    color: var(--color-text);
+  }
+  .sfida-link {
+    display: inline-block;
+    margin-top: var(--space-2);
+    font-weight: var(--weight-bold);
+    border-bottom: 1px solid currentColor;
+    padding-bottom: 2px;
   }
   .cta-row {
     display: flex;

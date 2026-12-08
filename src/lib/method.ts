@@ -37,6 +37,7 @@ export interface MethodCopy {
     tags: Record<FormatId, string>;
     cta: string;
     ctaSecondary: string;
+    sfida: string;
   };
   journey: {
     kicker: string;
@@ -144,6 +145,7 @@ export interface MethodCopy {
     lead: string;
     cta: string;
     subject: string;
+    sfida: string;
     linkedin: string;
     instagram: string;
   };
@@ -204,6 +206,7 @@ export const methodCopy: Record<Lang, MethodCopy> = {
       },
       cta: 'Ver cómo funciona',
       ctaSecondary: 'Hablamos 20 minutos',
+      sfida: 'Acepta el reto →',
     },
     journey: {
       kicker: '01 — Recorrido del cliente',
@@ -442,6 +445,7 @@ export const methodCopy: Record<Lang, MethodCopy> = {
       lead: 'Videollamada sin compromiso. Me cuentas cómo funciona tu servicio y te digo qué mediría primero.',
       cta: 'Escríbeme un email',
       subject: 'Misuro: hablamos',
+      sfida: 'O acepta el reto: un formulario de un minuto →',
       linkedin: 'LinkedIn',
       instagram: 'Instagram',
     },
@@ -468,6 +472,7 @@ export const methodCopy: Record<Lang, MethodCopy> = {
       },
       cta: 'Scopri come funziona',
       ctaSecondary: 'Parliamone 20 minuti',
+      sfida: 'Accetta la sfida →',
     },
     journey: {
       kicker: '01 — Percorso del cliente',
@@ -706,6 +711,7 @@ export const methodCopy: Record<Lang, MethodCopy> = {
       lead: 'Videochiamata senza impegno. Mi racconti come funziona il tuo servizio e ti dico cosa misurerei per primo.',
       cta: 'Scrivimi un\'email',
       subject: 'Misuro: parliamone',
+      sfida: 'Oppure accetta la sfida: un modulo da un minuto →',
       linkedin: 'LinkedIn',
       instagram: 'Instagram',
     },
@@ -732,6 +738,7 @@ export const methodCopy: Record<Lang, MethodCopy> = {
       },
       cta: 'See how it works',
       ctaSecondary: 'Talk for 20 minutes',
+      sfida: 'Take the challenge →',
     },
     journey: {
       kicker: '01 — Customer journey',
@@ -970,6 +977,7 @@ export const methodCopy: Record<Lang, MethodCopy> = {
       lead: 'A no-strings video call. Tell me how your service works today and I will tell you what I would measure first.',
       cta: 'Email me',
       subject: 'Misuro: let\'s talk',
+      sfida: 'Or take the challenge: a one-minute form →',
       linkedin: 'LinkedIn',
       instagram: 'Instagram',
     },
