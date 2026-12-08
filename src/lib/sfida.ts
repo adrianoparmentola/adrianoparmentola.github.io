@@ -5,7 +5,8 @@
 // un ripiego con il link email.
 import type { Lang } from '../i18n/ui';
 
-export const SFIDA_FORM_EMBED_URL = '';
+export const SFIDA_FORM_EMBED_URL =
+  'https://docs.google.com/forms/d/e/1FAIpQLSfLul_mBGKviU8Mq-Z6vGLYZJJqjZoyp_Q4PISmcKRLXfr0cg/viewform?embedded=true';
 
 // Dati di Parsa, Self, Njite & King (2005), Cornell Hotel and Restaurant
 // Administration Quarterly 46(3): 2.439 ristoranti a Columbus (Ohio),
