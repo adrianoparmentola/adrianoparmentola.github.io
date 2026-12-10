@@ -7,6 +7,9 @@ export const profile = {
   instagram: { handle: '@adriano_parmentola', url: 'https://www.instagram.com/adriano_parmentola/' },
   linkedin: { handle: '@adrianoparmentola', url: 'https://www.linkedin.com/in/adrianoparmentola/' },
   cvPath: '/cv/Adriano-Parmentola-CV.pdf',
+  // Modulo Google per partecipare a Misuro: incollare qui l'indirizzo.
+  // Finché è vuoto, i pulsanti aprono un'email con l'oggetto già scritto.
+  misuroFormUrl: '',
   languages: [
     'Inglese (C1) — ESOL Certification',
     'Francese (A2) — Certificazione statale',

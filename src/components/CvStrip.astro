@@ -1,0 +1,201 @@
+---
+// CV in breve, subito sotto l'hero: chi è Adriano e cosa fa, tre numeri e il
+// PDF. Prende il posto del riquadro "CV" enorme (test utente, problema 3).
+// Il suo bordo superiore si vede già nel primo schermo, e i numeri che
+// salgono sono il movimento che invita a scorrere (problema 2).
+// I numeri vengono dai dati: progetti pubblicati, esperienze del CV, lingue.
+import { getCollection } from 'astro:content';
+import cv from '../../cv/content.json';
+import { profile } from '../lib/profile';
+import { useTranslations, type Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+
+const projects = (await getCollection('projectMeta', ({ data }) => data.status === 'include')).length;
+
+const FACTS = [
+  { n: projects, label: t('cv.projects') },
+  { n: cv.experience.length, label: t('cv.experiences') },
+  { n: profile.languages.length, label: t('cv.languages') },
+];
+---
+
+<section class="cv-strip" aria-labelledby="cv-name">
+  <div class="who">
+    <h2 id="cv-name">{profile.name}</h2>
+    <p class="role">{t('home.role')}</p>
+  </div>
+
+  <ul class="facts" role="list">
+    {
+      FACTS.map((f) => (
+        <li>
+          <b class="n" data-count={f.n}>
+            {f.n}
+          </b>
+          <span>{f.label}</span>
+        </li>
+      ))
+    }
+  </ul>
+
+  <div class="actions">
+    <a class="cv-btn" href={profile.cvPath} download>
+      <span>{t('background.cv')}</span>
+      <span class="ext">PDF ↓</span>
+    </a>
+    <a class="link" href={`/${lang}/projects/`}>{t('cv.seeProjects')} →</a>
+  </div>
+</section>
+
+<script>
+  // I numeri salgono da zero quando la striscia entra nello schermo.
+  // Senza JS o con le animazioni ridotte restano fermi sul valore vero.
+  function initCvStrip() {
+    const nums = document.querySelectorAll<HTMLElement>('.cv-strip .n[data-count]');
+    if (!nums.length || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((e) => {
+          if (!e.isIntersecting) return;
+          const el = e.target as HTMLElement;
+          io.unobserve(el);
+          const end = Number(el.dataset.count);
+          const t0 = performance.now();
+          const step = (now: number) => {
+            const p = Math.min(1, (now - t0) / 900);
+            el.textContent = String(Math.round(end * (1 - Math.pow(1 - p, 3))));
+            if (p < 1) requestAnimationFrame(step);
+          };
+          el.textContent = '0';
+          requestAnimationFrame(step);
+        });
+      },
+      { threshold: 0.6 }
+    );
+    nums.forEach((n) => io.observe(n));
+  }
+  initCvStrip();
+  document.addEventListener('astro:page-load', initCvStrip);
+</script>
+
+<style>
+  .cv-strip {
+    max-width: var(--content-max-width);
+    margin: 0 auto;
+    padding: var(--space-4) var(--space-4) var(--space-6);
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) auto auto;
+    align-items: end;
+    gap: var(--space-3) var(--space-6);
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .who h2 {
+    font-size: clamp(1.8rem, 1.2rem + 2.2vw, 3rem);
+    letter-spacing: -0.03em;
+    line-height: 1;
+  }
+
+  .role {
+    margin: 0.6rem 0 0;
+    max-width: 34ch;
+    color: var(--color-text-muted);
+    font-size: clamp(1rem, 0.95rem + 0.3vw, 1.15rem);
+    line-height: 1.35;
+  }
+
+  .facts {
+    display: flex;
+    gap: var(--space-4);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .facts li {
+    display: grid;
+    gap: 0.2rem;
+  }
+
+  .n {
+    font-size: clamp(2.2rem, 1.6rem + 2vw, 3.4rem);
+    line-height: 0.9;
+    letter-spacing: -0.04em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .facts span {
+    font-size: var(--text-meta);
+    font-weight: var(--weight-bold);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--color-text-muted);
+    max-width: 11ch;
+    line-height: 1.25;
+  }
+
+  .actions {
+    display: grid;
+    gap: 0.7rem;
+    justify-items: start;
+  }
+
+  .cv-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.8rem 0.8rem 0.8rem 1.3rem;
+    border-radius: 999px;
+    background: var(--color-text);
+    color: var(--color-bg);
+    font-weight: var(--weight-bold);
+    white-space: nowrap;
+    transition: transform 0.25s cubic-bezier(0.3, 0.9, 0.3, 1);
+  }
+
+  .cv-btn:hover,
+  .cv-btn:focus-visible {
+    color: var(--color-bg);
+    transform: translateY(-2px);
+  }
+
+  .ext {
+    background: var(--color-accent);
+    color: var(--color-text);
+    border-radius: 999px;
+    padding: 0.25rem 0.6rem;
+    font-size: var(--text-meta);
+  }
+
+  .link {
+    font-weight: var(--weight-bold);
+    font-size: 0.95rem;
+  }
+
+  @media (max-width: 900px) {
+    .cv-strip {
+      grid-template-columns: 1fr;
+      align-items: start;
+      padding-top: var(--space-3);
+    }
+
+    .actions {
+      grid-auto-flow: column;
+      align-items: center;
+      justify-content: start;
+      gap: var(--space-3);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cv-btn {
+      transition: none;
+    }
+  }
+</style>

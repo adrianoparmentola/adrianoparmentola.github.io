@@ -1,0 +1,514 @@
+---
+// Misuro in home: il progetto del momento entra nei primi due schermi, con
+// un'interazione che risponde subito (test utente, problemi 7 e 8).
+// Il mini-calcolatore è il configuratore della pagina Misuro ridotto a due
+// scelte, formato e prezzo, con la stessa logica (lib/method-scenario.ts) e
+// gli stessi testi. Posizione e pubblico restano neutri: nessuna regola li
+// tocca, così il risultato dipende solo da ciò che si sceglie qui.
+// Sotto, un nastro di foto e video del caso Hum.us: prove, non parole.
+import { Image } from 'astro:assets';
+import { methodCopy } from '../lib/method';
+import { evaluate, FORMAT_IDS, PRICE_IDS, type Choice } from '../lib/method-scenario';
+import { getProjectAsset } from '../lib/images';
+import { misuroJoinHref, misuroJoinIsExternal } from '../lib/misuro';
+import { useTranslations, type Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const sc = methodCopy[lang].scenario;
+const join = misuroJoinHref(lang);
+const external = misuroJoinIsExternal();
+
+const NEUTRAL = { location: 'uffici', target: 'famiglie' } as const;
+const initial: Choice = { format: 'osteria', price: 2, ...NEUTRAL };
+const r = evaluate(initial);
+const money = (n: number) =>
+  new Intl.NumberFormat(methodCopy[lang].locale, { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(n);
+
+const clientData = {
+  neutral: NEUTRAL,
+  rules: sc.rules,
+  neutralText: sc.neutral,
+  locale: methodCopy[lang].locale,
+};
+
+type Item = { kind: 'video'; src: string; ratio: number } | { kind: 'image'; img: ImageMetadata; ratio: number };
+const SOURCES: ({ video: string; ratio: number } | { image: string })[] = [
+  { video: '/videos/humus-bar-720.mp4', ratio: 16 / 9 },
+  { image: 'boxes-showcase.webp' },
+  { video: '/videos/humus-catering.mp4', ratio: 608 / 1080 },
+  { image: 'all-plates.webp' },
+  { image: 'bags-and-boxes.webp' },
+  { image: 'box-top.webp' },
+  { image: 'voucher-mockup.webp' },
+];
+const reel: Item[] = SOURCES.flatMap((s): Item[] => {
+  if ('video' in s) return [{ kind: 'video', src: s.video, ratio: s.ratio }];
+  const img = getProjectAsset('humus', s.image);
+  return img ? [{ kind: 'image', img, ratio: img.width / img.height }] : [];
+});
+---
+
+<section class="misuro" id="misuro" data-chapter={t('thesis.chapter')}>
+  <div class="inner">
+    <div class="pitch">
+      <p class="kicker"><span class="dot" aria-hidden="true"></span>{t('misuro.kicker')}</p>
+      <h2>{t('misuro.title')}</h2>
+      <p class="lead">{t('misuro.pitch')}</p>
+      <div class="ctas">
+        <a class="join" href={join} target={external ? '_blank' : undefined} rel={external ? 'noopener' : undefined}>
+          {t('misuro.cta')} <span aria-hidden="true">→</span>
+        </a>
+        <a class="more" href={`/${lang}/metodo/`}>{t('misuro.more')} →</a>
+      </div>
+    </div>
+
+    <div class="calc" data-calc>
+      <p class="calc-q">{t('misuro.calc')}</p>
+      <div class="chips" data-group="format" role="group" aria-label={sc.labels.format}>
+        {
+          FORMAT_IDS.map((f) => (
+            <button type="button" data-value={f} aria-pressed={f === initial.format ? 'true' : 'false'}>
+              {sc.formats[f]}
+            </button>
+          ))
+        }
+      </div>
+      <div class="chips small" data-group="price" role="group" aria-label={sc.labels.price}>
+        {
+          PRICE_IDS.map((p) => (
+            <button type="button" data-value={String(p)} aria-pressed={p === initial.price ? 'true' : 'false'}>
+              {sc.prices[String(p) as '1' | '2' | '3']}
+            </button>
+          ))
+        }
+      </div>
+
+      <div class="out" aria-live="polite">
+        <div class="metric">
+          <b data-out="covers">{r.covers}</b>
+          <span>{sc.outputs.covers}</span>
+        </div>
+        <div class="metric">
+          <b data-out="turns">{r.turns}</b>
+          <span>{sc.outputs.turns}</span>
+        </div>
+        <div class="metric wide">
+          <b data-out="monthly">{money(r.monthly)}</b>
+          <span>{sc.outputs.monthly}</span>
+        </div>
+        <div class="fit">
+          <span class="fit-l">{sc.outputs.score}</span>
+          <span class="bar"><i data-out="bar" style={`width:${r.score}%`}></i></span>
+          <b data-out="score">{r.score}</b>
+        </div>
+        <p class="msg" data-out="msg">{sc.neutral}</p>
+      </div>
+      <p class="note">{sc.note}</p>
+    </div>
+  </div>
+
+  <div class="reel" aria-hidden="true">
+    <div class="track">
+      {
+        [0, 1].map(() =>
+          reel.map((it) => (
+            <figure class="slide" style={`--ratio:${it.ratio}`}>
+              {it.kind === 'video' ? (
+                <video src={it.src} muted loop playsinline preload="none" data-autoplay />
+              ) : (
+                <Image src={it.img} alt="" widths={[320, 640]} sizes="30vw" loading="lazy" />
+              )}
+            </figure>
+          ))
+        )
+      }
+    </div>
+  </div>
+</section>
+
+<script is:inline type="application/json" id="misuro-calc-data" set:html={JSON.stringify(clientData)}></script>
+
+<script>
+  import { evaluate, type Choice, type FormatId, type PriceId } from '../lib/method-scenario';
+
+  function initMisuroCalc() {
+    const box = document.querySelector<HTMLElement>('[data-calc]');
+    const dataEl = document.getElementById('misuro-calc-data');
+    if (!box || !dataEl || box.dataset.ready === '1') return;
+    box.dataset.ready = '1';
+    const d = JSON.parse(dataEl.textContent ?? '{}');
+    const choice: Choice = { format: 'osteria', price: 2, ...d.neutral };
+    const money = (n: number) =>
+      new Intl.NumberFormat(d.locale, { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(n);
+    const out = (k: string) => box.querySelector<HTMLElement>(`[data-out="${k}"]`);
+
+    // riscontro immediato: il valore che cambia lampeggia in lime
+    const set = (k: string, v: string) => {
+      const el = out(k);
+      if (!el || el.textContent === v) return;
+      el.textContent = v;
+      el.classList.remove('flash');
+      void el.offsetWidth;
+      el.classList.add('flash');
+    };
+
+    const render = () => {
+      const r = evaluate(choice);
+      set('covers', String(r.covers));
+      set('turns', String(r.turns));
+      set('monthly', money(r.monthly));
+      set('score', String(r.score));
+      const bar = out('bar');
+      if (bar) bar.style.width = `${r.score}%`;
+      const msg = out('msg');
+      if (msg) {
+        const warn = r.matched.find((m) => m.level === 'warn') ?? r.matched[0];
+        msg.textContent = warn ? d.rules[warn.id] : d.neutralText;
+        msg.classList.toggle('warn', warn?.level === 'warn');
+      }
+    };
+
+    box.querySelectorAll<HTMLElement>('[data-group]').forEach((g) =>
+      g.querySelectorAll<HTMLButtonElement>('button').forEach((b) =>
+        b.addEventListener('click', () => {
+          g.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+          const v = b.dataset.value ?? '';
+          if (g.dataset.group === 'format') choice.format = v as FormatId;
+          if (g.dataset.group === 'price') choice.price = Number(v) as PriceId;
+          render();
+        })
+      )
+    );
+  }
+  initMisuroCalc();
+  document.addEventListener('astro:page-load', initMisuroCalc);
+</script>
+
+<style>
+  .misuro {
+    background: var(--color-text);
+    color: var(--color-bg);
+    padding: var(--space-8) 0 var(--space-4);
+    overflow: hidden;
+  }
+
+  .inner {
+    max-width: var(--content-max-width);
+    margin: 0 auto;
+    padding: 0 var(--space-4);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+    gap: var(--space-6);
+    align-items: start;
+  }
+
+  .kicker {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin: 0 0 var(--space-2);
+    font-size: var(--text-meta);
+    font-weight: var(--weight-bold);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--color-accent);
+  }
+
+  .dot {
+    width: 0.6rem;
+    height: 0.6rem;
+    border-radius: 50%;
+    background: var(--color-accent);
+    box-shadow: 0 0 0 0 rgb(198 255 61 / 0.6);
+    animation: pulse 2.4s ease-out infinite;
+  }
+
+  @keyframes pulse {
+    70% {
+      box-shadow: 0 0 0 0.6rem rgb(198 255 61 / 0);
+    }
+  }
+
+  .pitch h2 {
+    font-size: clamp(2rem, 1.2rem + 3vw, 3.6rem);
+    letter-spacing: -0.035em;
+    line-height: 0.98;
+    text-wrap: balance;
+  }
+
+  .lead {
+    margin: var(--space-3) 0 0;
+    max-width: 46ch;
+    font-size: 1.05rem;
+    line-height: 1.5;
+    color: rgb(246 245 241 / 0.78);
+  }
+
+  .ctas {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-3);
+    margin-top: var(--space-4);
+  }
+
+  .join {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.95rem 1.4rem;
+    border-radius: 999px;
+    background: var(--color-accent);
+    color: var(--color-text);
+    font-weight: var(--weight-bold);
+    transition: transform 0.25s cubic-bezier(0.3, 0.9, 0.3, 1);
+  }
+
+  .join:hover,
+  .join:focus-visible {
+    color: var(--color-text);
+    transform: translateY(-2px);
+  }
+
+  .more {
+    font-weight: var(--weight-bold);
+    color: var(--color-bg);
+  }
+
+  /* ---------- calcolatore ---------- */
+  .calc {
+    background: var(--color-bg);
+    color: var(--color-text);
+    border-radius: 1.25rem;
+    padding: var(--space-3);
+    display: grid;
+    gap: 0.8rem;
+  }
+
+  .calc-q {
+    margin: 0;
+    font-weight: var(--weight-bold);
+    font-size: 1.05rem;
+  }
+
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  .chips button {
+    font: inherit;
+    font-size: 0.85rem;
+    font-weight: var(--weight-bold);
+    padding: 0.5rem 0.8rem;
+    border-radius: 999px;
+    border: 1px solid rgb(20 20 20 / 0.2);
+    background: #fff;
+    color: var(--color-text);
+    cursor: pointer;
+    transition: background 0.2s, border-color 0.2s, transform 0.15s;
+  }
+
+  .chips button:hover {
+    border-color: var(--color-text);
+  }
+
+  .chips button:active {
+    transform: scale(0.96);
+  }
+
+  .chips button[aria-pressed='true'] {
+    background: var(--color-text);
+    border-color: var(--color-text);
+    color: var(--color-bg);
+  }
+
+  .chips.small button {
+    font-size: 0.8rem;
+    padding: 0.4rem 0.7rem;
+  }
+
+  .out {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1.4fr;
+    gap: 0.8rem 1rem;
+    padding-top: 0.8rem;
+    border-top: 1px solid var(--color-border);
+  }
+
+  .metric {
+    display: grid;
+    gap: 0.15rem;
+    align-content: start;
+  }
+
+  .metric b {
+    font-size: clamp(1.5rem, 1.2rem + 1vw, 2.1rem);
+    letter-spacing: -0.03em;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    border-radius: 4px;
+  }
+
+  .metric span,
+  .fit-l {
+    font-size: 0.72rem;
+    font-weight: var(--weight-bold);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--color-text-muted);
+  }
+
+  .fit {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 0.7rem;
+  }
+
+  .bar {
+    height: 6px;
+    border-radius: 6px;
+    background: var(--color-border);
+    overflow: hidden;
+  }
+
+  .bar i {
+    display: block;
+    height: 100%;
+    background: var(--color-text);
+    transition: width 0.5s cubic-bezier(0.3, 0.9, 0.3, 1);
+  }
+
+  .msg {
+    grid-column: 1 / -1;
+    margin: 0;
+    font-size: 0.9rem;
+    line-height: 1.4;
+    padding: 0.55rem 0.8rem;
+    border-radius: 0.6rem;
+    background: color-mix(in srgb, var(--color-accent) 30%, #fff);
+  }
+
+  .msg.warn {
+    background: color-mix(in srgb, #e8a23d 22%, #fff);
+  }
+
+  /* il valore appena cambiato si accende un attimo */
+  .flash {
+    animation: flash 0.7s ease-out;
+  }
+
+  @keyframes flash {
+    from {
+      background: var(--color-accent);
+    }
+  }
+
+  .note {
+    margin: 0;
+    font-size: 0.75rem;
+    color: var(--color-text-muted);
+  }
+
+  /* ---------- nastro di prove ---------- */
+  .reel {
+    --h: clamp(110px, 15vh, 150px);
+    margin-top: var(--space-6);
+    overflow: hidden;
+  }
+
+  .track {
+    display: flex;
+    gap: var(--space-1);
+    width: max-content;
+    animation: reel 60s linear infinite;
+  }
+
+  .reel:hover .track {
+    animation-play-state: paused;
+  }
+
+  @keyframes reel {
+    to {
+      transform: translateX(calc(-50% - var(--space-1) / 2));
+    }
+  }
+
+  .slide {
+    margin: 0;
+    height: var(--h);
+    width: calc(var(--h) * var(--ratio));
+    flex: none;
+    border-radius: 6px;
+    overflow: hidden;
+    background: #222;
+  }
+
+  .slide video,
+  .slide :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  @media (max-width: 900px) {
+    .inner {
+      grid-template-columns: 1fr;
+      gap: var(--space-4);
+    }
+
+    .misuro {
+      padding-top: var(--space-6);
+    }
+  }
+
+  @media (max-width: 600px) {
+    .chips[data-group='format'] {
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      margin-inline: calc(var(--space-3) * -1);
+      padding-inline: var(--space-3);
+      scrollbar-width: none;
+    }
+
+    .chips button {
+      flex: none;
+    }
+
+    .reel {
+      --h: 92px;
+      margin-top: var(--space-4);
+    }
+  }
+
+  @media (max-width: 480px) {
+    .out {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .metric.wide {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .dot,
+    .track,
+    .flash {
+      animation: none;
+    }
+
+    .reel {
+      overflow-x: auto;
+    }
+  }
+</style>

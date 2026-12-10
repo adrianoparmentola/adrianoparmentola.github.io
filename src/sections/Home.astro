@@ -1,17 +1,17 @@
 ---
-// Home a capitoli, pensata per dire chi sono con poche parole: dati, foto,
-// progetti. Lo scroll guida il racconto (reference: olhalazarieva.com).
-// Flusso: billboard progetti → 01 profilo (nome e ruolo, tabella che si
-// rompe, menù 3D e CV) → 02 design for hospitality (la tesi) → 03 progetti
-// → 04 referenze. Un indice fisso "01 / 04" segue i capitoli.
-// Animazioni: scripts/scrollfx.ts
+// Home dopo il test utente dell'8 dicembre (docs/brief.md): due pubblici
+// alla pari nei primi due schermi.
+// Flusso: hero (64% dello schermo) → CV in breve, che si affaccia già sotto
+// l'hero → Misuro, progetto del momento, con mini-calcolatore e pulsante
+// verso il modulo → progetti → referenze → presentazione personale in fondo.
+// Nessuna sezione supera lo schermo: la successiva si intravede sempre.
 import { Image } from 'astro:assets';
 import TestimonialCard from '../components/TestimonialCard.astro';
 import HeroBillboard from '../components/HeroBillboard.astro';
 import SplitTitle from '../components/SplitTitle.astro';
 import IdentityTable from '../components/IdentityTable.astro';
-import ResumeBlock from '../components/ResumeBlock.astro';
-import ThesisShowcase from '../components/ThesisShowcase.astro';
+import CvStrip from '../components/CvStrip.astro';
+import MisuroTeaser from '../components/MisuroTeaser.astro';
 import { getCollection } from 'astro:content';
 import { getProjectAsset } from '../lib/images';
 import { profile } from '../lib/profile';
@@ -41,12 +41,9 @@ const CATEGORIES = [
   <span class="ci-name"></span>
 </div>
 
-<div data-chapter={t('id.chapter')}>
-  <IdentityTable lang={lang} />
-  <ResumeBlock lang={lang} />
-</div>
+<CvStrip lang={lang} />
 
-<ThesisShowcase lang={lang} />
+<MisuroTeaser lang={lang} />
 
 <section class="chapters" data-chapter={t('chapter.work')}>
   <SplitTitle text={t('chapter.work')} size="md" />
@@ -99,6 +96,8 @@ const CATEGORIES = [
   </div>
   </div>
 </section>
+
+<IdentityTable lang={lang} />
 
 <section class="contact-band reveal">
   <h2>{t('home.cta.contact')}</h2>
@@ -298,7 +297,7 @@ const CATEGORIES = [
   .bg-inner {
     max-width: var(--content-max-width);
     margin: 0 auto;
-    padding: var(--space-12) var(--space-4);
+    padding: var(--space-8) var(--space-4);
   }
 
   .background h2 {
@@ -306,19 +305,36 @@ const CATEGORIES = [
     letter-spacing: -0.02em;
   }
 
+  /* una riga che scorre in orizzontale: la sezione resta entro lo schermo e
+     la scheda successiva si vede tagliata dal bordo, invito a scorrere */
   .testimonial-grid {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-auto-flow: column;
+    grid-auto-columns: min(340px, 82vw);
     gap: var(--space-3);
     margin-top: var(--space-4);
-    padding-top: var(--space-2);
+    padding: var(--space-2) 0 var(--space-2);
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: thin;
+  }
+
+  .testimonial-grid > :global(*) {
+    scroll-snap-align: start;
+  }
+
+  /* nelle righe che scorrono di lato la comparsa a scroll non scatta mai
+     (la scheda non entra abbastanza nello schermo): restano visibili */
+  .testimonial-grid > :global(.reveal) {
+    opacity: 1;
+    transform: none;
   }
 
   .facts {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: var(--space-3);
-    margin-top: var(--space-6);
+    margin-top: var(--space-4);
   }
 
   .fact-block {
@@ -388,11 +404,29 @@ const CATEGORIES = [
 
   @media (max-width: 900px) {
     .chapter-list {
-      grid-template-columns: 1fr;
+      grid-template-columns: none;
+      grid-auto-flow: column;
+      grid-auto-columns: 78vw;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      padding-bottom: var(--space-1);
+    }
+
+    .chapter {
+      scroll-snap-align: start;
+    }
+
+    .chapter.reveal {
+      opacity: 1;
+      transform: none;
+    }
+
+    /* su telefono l'indice fisso copriva i pulsanti del calcolatore */
+    .chapter-index {
+      display: none;
     }
 
 
-    .testimonial-grid,
     .facts {
       grid-template-columns: 1fr;
     }

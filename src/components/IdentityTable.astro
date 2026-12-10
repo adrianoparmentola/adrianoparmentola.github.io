@@ -1,12 +1,10 @@
 ---
-// "Chi sono" senza paragrafi: una tabella di dati. Sullo scroll il testo si
-// riempie dal grigio al nero, poi la tabella si rompe — lettere e filetti si
-// staccano, ruotano e crollano sul fondo (reference: olhalazarieva.com).
-// La sezione è alta 300vh con uno stage sticky: lo scroll guida l'animazione.
-// Il movimento vive in src/scripts/scrollfx.ts; senza JS o con
-// prefers-reduced-motion resta una tabella statica, leggibile.
+// Presentazione personale, in fondo alla home: ritratto, dati in tabella e il
+// menù-portfolio in 3D. Nessuna animazione di scroll: nel test utente la
+// tabella che crollava dava l'idea che il sito finisse lì (problemi 1 e 4).
+// Nome e ruolo stanno già in cima, nella striscia del CV.
 import { Image } from 'astro:assets';
-import SplitTitle from './SplitTitle.astro';
+import ModelViewer from './ModelViewer.astro';
 import volto from '../assets/portrait/volto.webp';
 import { useTranslations, type Lang } from '../i18n/ui';
 
@@ -25,131 +23,68 @@ const ROWS: { label: string; value: string[] }[] = [
   { label: t('id.lives'), value: [t('id.v.lives')] },
   { label: t('id.aim'), value: ['Event specialist'] },
 ];
-
-// ogni filetto di riga è spezzato in segmenti: crollano come pezzi separati
-const SEGMENTS = 4;
 ---
 
-<header class="intro">
-  <SplitTitle text="Adriano Parmentola" size="md" />
-  <p class="role" data-fill>{t('home.role')}</p>
-</header>
+<section class="identity" id="profilo" data-chapter={t('id.chapter')} aria-labelledby="profilo-t">
+  <div class="grid">
+    <div class="left">
+      <p class="eyebrow" id="profilo-t">{t('id.chapter')}</p>
+      <figure class="portrait">
+        <Image src={volto} alt="Adriano Parmentola" widths={[320, 560]} sizes="(max-width: 900px) 40vw, 18vw" loading="lazy" />
+      </figure>
+    </div>
 
-<section class="identity" id="chi-sono" aria-label="Adriano Parmentola">
-  <div class="stage">
-    <figure class="portrait">
-      <Image
-        src={volto}
-        alt="Adriano Parmentola"
-        widths={[360, 640, 960]}
-        sizes="(max-width: 700px) 38vw, 24vw"
-        loading="lazy"
-      />
-    </figure>
-
-    <div class="id-table" role="table" aria-label={t('id.chapter')}>
+    <dl class="id-table">
       {
-        ROWS.map((r, i) => (
-          <div class="id-row" role="row" data-row={i}>
-            <span class="rule" aria-hidden="true">
-              {Array.from({ length: SEGMENTS }, () => (
-                <i class="seg" />
-              ))}
-            </span>
-            <span class="id-label" role="rowheader">
-              <span class="sr-only">{r.label}</span>
-              <span class="fx" aria-hidden="true">{r.label}</span>
-            </span>
-            <span class="id-value" role="cell">
-              <span class="sr-only">{r.value.join(', ')}</span>
+        ROWS.map((r) => (
+          <div class="id-row">
+            <dt>{r.label}</dt>
+            <dd>
               {r.value.map((v) => (
-                <span class="fx vline" aria-hidden="true">{v}</span>
+                <span>{v}</span>
               ))}
-            </span>
+            </dd>
           </div>
         ))
       }
-      <span class="rule end" aria-hidden="true" data-row={ROWS.length}>
-        {Array.from({ length: SEGMENTS }, () => (
-          <i class="seg" />
-        ))}
-      </span>
+    </dl>
+
+    <div class="menu">
+      <ModelViewer src="/models/home/menu.glb" alt={t('background.menu')} lang={lang} variant="hero" />
+      <p class="caption">{t('background.menu')}</p>
     </div>
   </div>
 </section>
 
 <style>
-  /* nome e ruolo: aprono il capitolo al posto del vecchio "Chi sono" */
-  .intro {
-    max-width: var(--content-max-width);
-    margin: 0 auto;
-    padding: var(--space-12) var(--space-4) 0;
-    display: grid;
-    gap: var(--space-3);
-  }
-
-  .role {
-    max-width: 30ch;
-    font-size: var(--text-h3);
-    font-weight: var(--weight-bold);
-    line-height: 1.2;
-    letter-spacing: -0.01em;
-  }
-
-  /* il ruolo si accende parola per parola, dal grigio al nero */
-  .role :global(.fw) {
-    transition: color 0.3s ease;
-  }
-
-  :global(.fx-on) .role :global(.fw) {
-    color: #bdbab2;
-  }
-
-  :global(.fx-on) .role :global(.fw.on) {
-    color: var(--color-text);
-  }
-
   .identity {
-    position: relative;
-    background: var(--color-bg);
-  }
-
-  .stage {
-    position: relative;
     max-width: var(--content-max-width);
     margin: 0 auto;
-    padding: var(--space-6) var(--space-4) var(--space-4);
+    padding: var(--space-8) var(--space-4);
+  }
+
+  .grid {
     display: grid;
-    grid-template-columns: 1fr clamp(150px, 24vw, 360px);
-    grid-template-areas: 'table portrait';
-    column-gap: var(--space-6);
+    grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.4fr) minmax(0, 1fr);
+    gap: var(--space-4) var(--space-6);
     align-items: start;
-    /* le righe della griglia non si allungano a riempire lo schermo */
-    align-content: start;
   }
 
-  /* Con JS la sezione diventa alta e lo stage resta fermo mentre si scorre */
-  :global(.fx-on) .identity {
-    height: 420vh;
+  .eyebrow {
+    margin: 0 0 var(--space-2);
+    font-size: var(--text-meta);
+    font-weight: var(--weight-bold);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--color-text-muted);
   }
 
-  :global(.fx-on) .identity .stage {
-    position: sticky;
-    top: 0;
-    height: 100vh;
-    height: 100svh;
-    padding-top: calc(var(--space-8) + 1rem);
-    overflow: hidden;
-  }
-
-  /* slot quadrato in alto a destra */
   .portrait {
-    grid-area: portrait;
-    position: relative;
-    z-index: 2;
     margin: 0;
     aspect-ratio: 1 / 1;
+    max-width: 100%;
     overflow: hidden;
+    border-radius: 0.75rem;
     background: var(--color-border);
   }
 
@@ -162,113 +97,73 @@ const SEGMENTS = 4;
   }
 
   .id-table {
-    grid-area: table;
-    position: relative;
-    z-index: 1;
+    margin: 0;
+    border-top: 1px solid var(--color-text);
   }
 
   .id-row {
-    position: relative;
     display: grid;
-    grid-template-columns: clamp(6rem, 4rem + 6vw, 11rem) 1fr;
-    align-items: baseline;
+    grid-template-columns: 7.5rem minmax(0, 1fr);
     gap: var(--space-2);
-    padding: 0.5em 0 0.45em;
-    font-size: clamp(1.25rem, 0.75rem + 1.9vw, 2.6rem);
+    align-items: baseline;
+    padding: 0.7rem 0;
+    border-bottom: 1px solid var(--color-border);
   }
 
-  .rule {
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: 0;
-    display: flex;
-  }
-
-  /* filetto di chiusura sotto l'ultima riga */
-  .rule.end {
-    position: relative;
-  }
-
-  .seg {
-    flex: 1;
-    height: 1px;
-    background: var(--color-text);
-    will-change: transform;
-  }
-
-  .id-label {
+  dt {
     font-size: var(--text-meta);
     font-weight: var(--weight-bold);
     text-transform: uppercase;
-    letter-spacing: 0.12em;
-    align-self: center;
+    letter-spacing: 0.1em;
+    color: var(--color-text-muted);
   }
 
-  .id-value {
-    display: flex;
-    flex-direction: column;
+  dd {
+    margin: 0;
+    display: grid;
+    font-size: clamp(1.15rem, 0.9rem + 0.9vw, 1.6rem);
     font-weight: var(--weight-bold);
-    /* le lettere sono inline-block alte ~1.09em: con meno interlinea le due
-       righe degli studi si toccherebbero già da ferme */
-    line-height: 1.12;
     letter-spacing: -0.02em;
+    line-height: 1.15;
   }
 
-  /* lettere generate da scrollfx.ts */
-  .identity :global(.w) {
-    display: inline-block;
-    white-space: nowrap;
+  .menu {
+    display: grid;
+    gap: var(--space-1);
   }
 
-  .identity :global(.ch) {
-    display: inline-block;
-    will-change: transform;
-    transition: color 0.25s ease;
+  .caption {
+    margin: 0;
+    font-size: var(--text-meta);
+    font-weight: var(--weight-bold);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--color-text-muted);
   }
 
-  /* con JS il testo parte grigio e si riempie di nero sullo scroll */
-  :global(.fx-on) .identity :global(.ch) {
-    color: #bdbab2;
-  }
-
-  :global(.fx-on) .identity :global(.ch.on) {
-    color: var(--color-text);
-  }
-
-  /* cadendo, alcune lettere tornano grigie come nella reference */
-  :global(.fx-on) .identity :global(.ch.on.dim) {
-    color: #a9a69e;
-  }
-
-  .sr-only {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip: rect(0 0 0 0);
-    white-space: nowrap;
-  }
-
-  @media (max-width: 700px) {
-    .stage {
+  @media (max-width: 900px) {
+    .grid {
       grid-template-columns: 1fr;
-      grid-template-areas: 'portrait' 'table';
-      row-gap: var(--space-3);
+    }
+
+    .left {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: var(--space-2);
     }
 
     .portrait {
-      width: 38vw;
-      justify-self: end;
+      width: 120px;
+      flex: none;
     }
 
-    :global(.fx-on) .identity .stage {
-      padding-top: calc(var(--space-6) + 1rem);
+    .menu {
+      max-width: 280px;
     }
 
     .id-row {
-      grid-template-columns: 5.5rem 1fr;
-      font-size: clamp(1.2rem, 0.9rem + 2vw, 1.8rem);
+      grid-template-columns: 6rem minmax(0, 1fr);
     }
   }
 </style>

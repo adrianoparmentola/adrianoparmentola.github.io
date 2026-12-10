@@ -171,7 +171,9 @@ const pad = (n: number) => String(n).padStart(2, '0');
 
   .frame {
     position: relative;
-    height: clamp(520px, calc(100svh - 7.5rem), 900px);
+    /* 64% dello schermo: sotto si vede già l'inizio della sezione dopo,
+       così nessuno pensa che la pagina finisca qui (test utente, problema 2) */
+    height: clamp(360px, 64svh, 700px);
     border-radius: 1.5rem;
     overflow: hidden;
     background: var(--color-text);
@@ -224,7 +226,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
     z-index: 1;
     left: clamp(1.25rem, 4vw, 3.5rem);
     right: clamp(1.25rem, 4vw, 3.5rem);
-    bottom: clamp(5.5rem, 12vh, 8rem);
+    bottom: clamp(4.5rem, 9vh, 6.5rem);
     color: #fff;
   }
 
@@ -258,7 +260,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
   }
 
   .title {
-    font-size: clamp(2.6rem, 1.2rem + 5.4vw, 7rem);
+    font-size: clamp(2.2rem, 1rem + 4.4vw, 5.6rem);
     font-weight: var(--weight-bold);
     line-height: 0.95;
     letter-spacing: -0.035em;
@@ -407,7 +409,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
     }
 
     .frame {
-      height: clamp(460px, calc(100svh - 9rem), 720px);
+      height: clamp(340px, 62svh, 560px);
       border-radius: 1.1rem;
     }
 
