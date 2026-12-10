@@ -97,8 +97,11 @@ const t = useTranslations(lang);
     }
 
     /* l'email sta su una riga sola invece di spezzarsi a meta parola */
+    /* l'email non va mai a capo: il corpo scala con lo schermo e a 320px
+       sta ancora su una riga (test utente, problema 11) */
     .channels a {
-      font-size: 1.05rem;
+      font-size: min(1.05rem, 4vw);
+      white-space: nowrap;
     }
   }
 </style>

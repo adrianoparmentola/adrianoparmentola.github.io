@@ -385,7 +385,7 @@ export const methodCopy: Record<Lang, MethodCopy> = {
       cta: 'Ver el caso completo →',
     },
     about: {
-      kicker: '08 — Quién soy',
+      kicker: '06 — Quién soy',
       h2: 'De la barra',
       h2Muted: 'al diagrama',
       lead: 'Antes de ser diseñador fui camarero y barista. Conozco la sala desde dentro.',
@@ -399,10 +399,10 @@ export const methodCopy: Record<Lang, MethodCopy> = {
       portfolio: 'Ver proyectos →',
     },
     faq: {
-      kicker: '09 — Preguntas',
+      kicker: '07 — Preguntas',
       h2: 'Antes de que lo preguntes',
       items: [
-        { q: '¿Es un trabajo o unas prácticas?', a: 'Ni una cosa ni la otra. Soy investigador externo para mi tesis: sin puesto, sin tutor y en unos 3 meses.' },
+        { q: '¿Es un trabajo o unas prácticas?', a: "Ni una cosa ni la otra. Soy investigador externo para mi tesis, sin puesto ni tutor. La investigación dura unos tres meses; la prueba en tu local, cuatro semanas." },
         { q: '¿Qué tengo que aportar?', a: 'Acceso para observar, un contacto para los datos y la firma de un responsable en los documentos.' },
         { q: '¿Cuánto cuesta?', a: 'Nada. Es investigación de tesis, con el respaldo de la Universidad de Bolonia.' },
         { q: '¿Qué pasa con mis datos?', a: 'Son confidenciales. Tú decides qué cifras se pueden usar.' },
@@ -410,7 +410,7 @@ export const methodCopy: Record<Lang, MethodCopy> = {
       ],
     },
     contact: {
-      kicker: '10 — Hablamos',
+      kicker: '08 — Hablamos',
       h2: 'Veinte minutos para ver',
       h2Muted: 'si encaja',
       lead: 'Videollamada sin compromiso. Me cuentas cómo funciona tu servicio y te digo qué mediría primero.',
@@ -622,7 +622,7 @@ export const methodCopy: Record<Lang, MethodCopy> = {
       cta: 'Vedi il caso completo →',
     },
     about: {
-      kicker: '08 — Chi sono',
+      kicker: '06 — Chi sono',
       h2: 'Dalla barra',
       h2Muted: 'al diagramma',
       lead: 'Prima di diventare designer ero cameriere e barista. Conosco la sala dall\'interno.',
@@ -636,10 +636,10 @@ export const methodCopy: Record<Lang, MethodCopy> = {
       portfolio: 'Vedi i progetti →',
     },
     faq: {
-      kicker: '09 — Domande',
+      kicker: '07 — Domande',
       h2: 'Prima che tu lo chieda',
       items: [
-        { q: 'È un lavoro o un tirocinio?', a: 'Né l\'uno né l\'altro. Sono ricercatore esterno per la mia tesi: nessun posto, nessun tutor, circa 3 mesi.' },
+        { q: 'È un lavoro o un tirocinio?', a: "Né l’uno né l’altro. Sono ricercatore esterno per la mia tesi, senza posto né tutor. La ricerca dura circa tre mesi; la prova nel tuo locale quattro settimane." },
         { q: 'Cosa devo mettere io?', a: 'Accesso per osservare, un contatto per i dati e la firma di un responsabile sui documenti.' },
         { q: 'Quanto costa?', a: 'Nulla. È ricerca di tesi, sostenuta dall\'Università di Bologna.' },
         { q: 'Che fine fanno i miei dati?', a: 'Sono riservati. Decidi tu quali cifre si possono usare.' },
@@ -647,7 +647,7 @@ export const methodCopy: Record<Lang, MethodCopy> = {
       ],
     },
     contact: {
-      kicker: '10 — Parliamone',
+      kicker: '08 — Parliamone',
       h2: 'Venti minuti per capire',
       h2Muted: 'se ha senso',
       lead: 'Videochiamata senza impegno. Mi racconti come funziona il tuo servizio e ti dico cosa misurerei per primo.',
@@ -859,7 +859,7 @@ export const methodCopy: Record<Lang, MethodCopy> = {
       cta: 'See the full case →',
     },
     about: {
-      kicker: '08 — About me',
+      kicker: '06 — About me',
       h2: 'From the bar',
       h2Muted: 'to the diagram',
       lead: 'Before becoming a designer I was a waiter and a barista. I know the floor from the inside.',
@@ -873,10 +873,10 @@ export const methodCopy: Record<Lang, MethodCopy> = {
       portfolio: 'See the projects →',
     },
     faq: {
-      kicker: '09 — Questions',
+      kicker: '07 — Questions',
       h2: 'Before you ask',
       items: [
-        { q: 'Is it a job or an internship?', a: 'Neither. I am an external researcher for my thesis: no position, no tutor, about 3 months.' },
+        { q: 'Is it a job or an internship?', a: "Neither. I am an external researcher for my thesis, with no position and no tutor. The research takes about three months; the trial in your place, four weeks." },
         { q: 'What do you need from us?', a: 'Access to observe, one contact for the data and a signature from someone responsible for the paperwork.' },
         { q: 'How much does it cost?', a: 'Nothing. It is thesis research, backed by the University of Bologna.' },
         { q: 'What happens to my data?', a: 'It stays confidential. You decide which figures can be used.' },
@@ -884,7 +884,7 @@ export const methodCopy: Record<Lang, MethodCopy> = {
       ],
     },
     contact: {
-      kicker: '10 — Let\'s talk',
+      kicker: '08 — Let\'s talk',
       h2: 'Twenty minutes to see',
       h2Muted: 'if it fits',
       lead: 'A no-strings video call. Tell me how your service works today and I will tell you what I would measure first.',

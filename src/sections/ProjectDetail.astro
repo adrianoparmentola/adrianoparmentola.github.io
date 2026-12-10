@@ -6,6 +6,7 @@ import { useTranslations, type Lang } from '../i18n/ui';
 import ModelViewer from '../components/ModelViewer.astro';
 import SeasonalToggle from '../components/SeasonalToggle.astro';
 import CaseStory from '../components/CaseStory.astro';
+import { misuroJoinHref, misuroJoinIsExternal } from '../lib/misuro';
 
 interface Props {
   meta: CollectionEntry<'projectMeta'>;
@@ -17,6 +18,10 @@ const { meta, copy, lang } = Astro.props;
 const t = useTranslations(lang);
 const slug = meta.id;
 const { Content } = await render(copy);
+// In fondo a ogni progetto c'è un passo dopo (test utente, problema 9). Il
+// caso Hum.us porta a Misuro, che è lo stesso lavoro offerto a un locale.
+const join = misuroJoinHref(lang);
+const joinExt = misuroJoinIsExternal() ? { target: '_blank', rel: 'noopener' } : {};
 
 const modelAsset = meta.data.assets.find((a) => a.kind === 'model');
 const heroImageAsset = meta.data.assets.find((a) => a.kind === 'image' && a.role === 'hero');
@@ -134,9 +139,74 @@ const flowAssets = meta.data.assets.filter(
       </div>
     )
   }
+  <nav class="next" aria-label={t('next.label')}>
+    {
+      slug === 'humus' ? (
+        <div class="next-misuro">
+          <p class="next-kicker">{t('next.humus.kicker')}</p>
+          <h2>{t('next.humus.title')}</h2>
+          <div class="next-actions">
+            <a class="next-join" href={join} {...joinExt}>
+              {t('misuro.cta')} →
+            </a>
+            <a href={`/${lang}/metodo/`}>{t('misuro.more')} →</a>
+          </div>
+        </div>
+      ) : (
+        <div class="next-row">
+          <a href={`/${lang}/projects/`}>{t('next.projects')} →</a>
+          <a href={`/${lang}/metodo/`}>{t('next.misuro')} →</a>
+          <a href={`/${lang}/contact/`}>{t('home.cta.contact')} →</a>
+        </div>
+      )
+    }
+  </nav>
 </article>
 
 <style>
+  .next {
+    margin-top: var(--space-8);
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--color-text);
+  }
+  .next-misuro {
+    display: grid;
+    gap: var(--space-2);
+    padding: var(--space-4);
+    border-radius: 1.25rem;
+    background: var(--color-text);
+    color: var(--color-bg);
+  }
+  .next-kicker {
+    margin: 0;
+    font-size: var(--text-meta);
+    font-weight: var(--weight-bold);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--color-accent);
+  }
+  .next-misuro h2 {
+    font-size: var(--text-h2);
+    letter-spacing: -0.03em;
+    max-width: 20ch;
+  }
+  .next-actions,
+  .next-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-4);
+    font-weight: var(--weight-bold);
+  }
+  .next-actions a {
+    color: var(--color-bg);
+  }
+  .next-actions .next-join {
+    padding: 0.9rem 1.3rem;
+    border-radius: 999px;
+    background: var(--color-accent);
+    color: var(--color-text);
+  }
   .project-detail {
     max-width: var(--content-max-width);
     margin: 0 auto;

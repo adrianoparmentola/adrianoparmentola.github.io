@@ -383,27 +383,6 @@ const PLAN_REDESIGN_PATHS = {
   </div>
 </section>
 
-<!-- 06 DMADV -->
-<section id="metodo">
-  <div class="wrap">
-    <p class="kicker reveal">{c.method.kicker}</p>
-    <h2 class="reveal">{c.method.h2} <span class="muted">{c.method.h2Muted}</span></h2>
-    <p class="lead reveal">{c.method.lead}</p>
-    <ol class="phases">
-      {c.method.phases.map((p, i) => (
-        <li class="phase reveal" style={`--delay:${i * 90}ms`}>
-          <span class="letter">{p.k}</span>
-          <h3>{p.t}</h3>
-          <p class="what">{p.what}</p>
-          <p class="gets"><span class="meta-tag">→</span> {p.gets}</p>
-          <p class="tools"><span class="meta-tag">{c.method.toolsLabel}</span> {p.tools}</p>
-        </li>
-      ))}
-    </ol>
-    <p class="note reveal">{c.method.note}</p>
-  </div>
-</section>
-
 <!-- 08 QUIÉN SOY -->
 <section>
   <div class="wrap">
@@ -434,6 +413,22 @@ const PLAN_REDESIGN_PATHS = {
         </details>
       ))}
     </div>
+    <!-- Il metodo: al ristoratore non serve nel racconto (problema 20),
+         resta qui per chi vuole i dettagli -->
+    <details class="how reveal">
+      <summary>{c.method.h2} {c.method.h2Muted} <span class="how-tag">DMADV</span></summary>
+      <ol class="how-list">
+        {c.method.phases.map((p) => (
+          <li>
+            <span class="letter">{p.k}</span>
+            <div>
+              <b>{p.t}</b> {p.what}
+              <span class="tools">{c.method.toolsLabel}: {p.tools}</span>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </details>
   </div>
 </section>
 
@@ -1716,6 +1711,45 @@ const PLAN_REDESIGN_PATHS = {
     color: var(--color-text-muted);
   }
 
+  .how {
+    margin-top: var(--space-3);
+    border-top: 2px solid var(--color-text);
+  }
+  .how summary {
+    font-weight: var(--weight-bold);
+  }
+  .how-tag {
+    margin-left: 0.4rem;
+    font-size: var(--text-meta);
+    letter-spacing: 0.08em;
+    color: var(--color-text-muted);
+  }
+  .how-list {
+    list-style: none;
+    padding: 0;
+    margin: var(--space-2) 0 0;
+    display: grid;
+    gap: var(--space-2);
+  }
+  .how-list li {
+    display: grid;
+    grid-template-columns: 2rem 1fr;
+    gap: var(--space-1);
+    color: var(--color-text-muted);
+    line-height: 1.45;
+  }
+  .how-list .letter {
+    font-weight: var(--weight-bold);
+    color: var(--color-text);
+  }
+  .how-list b {
+    color: var(--color-text);
+  }
+  .how-list .tools {
+    display: block;
+    margin-top: 0.2rem;
+    font-size: var(--text-meta);
+  }
   @media (max-width: 900px) {
     .hero-grid,
     .flow-grid,
