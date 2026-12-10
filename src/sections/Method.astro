@@ -27,6 +27,13 @@ const initialGroup = c.menu.groups[0];
 const initial: Choice = { format: 'osteria', price: 2, location: 'centro', target: 'turisti' };
 const initialResult = evaluate(initial);
 
+// Quadranti del configuratore: quanto del massimo plausibile si raggiunge.
+// Massimi di riferimento: 400 coperti e 6 rotazioni al giorno.
+const RING = 2 * Math.PI * 52;
+const ringOffset = (v: number, max: number) => (RING * (1 - Math.min(1, v / max))).toFixed(1);
+const money = (n: number) =>
+  new Intl.NumberFormat(c.locale, { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(n);
+
 const clientData = {
   zones: ZONE_IDS,
   scenario: { ...c.scenario, initial },
@@ -215,20 +222,42 @@ const PLAN_REDESIGN_PATHS = {
   </div>
 </section>
 
-<!-- 03 PRIORIDADES -->
-<section>
+<!-- 03 QUATTRO TAPPE, con il caso Hum.us una volta sola -->
+<section id="prova">
   <div class="wrap">
     <p class="kicker reveal">{c.priority.kicker}</p>
     <h2 class="reveal">{c.priority.h2} <span class="muted">{c.priority.h2Muted}</span></h2>
     <p class="lead reveal">{c.priority.lead}</p>
-    <ol class="priority-list reveal">
+    <ol class="path reveal">
       {c.priority.items.map((p, i) => (
-        <li><span class="pnum">{String(i + 1).padStart(2, '0')}</span><div><h3>{p.t}</h3><p>{p.d}</p></div></li>
+        <li style={`--i:${i}`}>
+          <span class="pnum">{i + 1}</span>
+          <h3>{p.t}</h3>
+          <p>{p.d}</p>
+        </li>
       ))}
     </ol>
     <div class="plan-notes reveal">
       <p>{c.priority.measure}</p>
       <p class="gate">{c.priority.gate}</p>
+    </div>
+
+    <div class="case-card reveal">
+      <div class="case-text">
+        <p class="kicker">{c.case.kicker}</p>
+        <h3>{c.case.h2} <span class="muted">{c.case.h2Muted}</span></h3>
+        <p><b>{c.case.labels.problem}.</b> {c.case.problem}</p>
+        <p><b>{c.case.labels.did}.</b> {c.case.did}</p>
+        <p class="note">{c.case.status}</p>
+        <a class="cta" href={caseHref}>{c.case.cta}</a>
+      </div>
+      <table class="kpi-table">
+        <tbody>
+          {c.case.kpis.map((k) => (
+            <tr><th scope="row">{k.label}</th><td>{k.base}</td><td class="arrow">→</td><td class="target">{k.target}</td></tr>
+          ))}
+        </tbody>
+      </table>
     </div>
     <p class="note">{c.priority.note}</p>
   </div>
@@ -319,15 +348,38 @@ const PLAN_REDESIGN_PATHS = {
           <b id="scoreVal">{initialResult.score}/100</b>
         </div>
         <ul class="msgs" id="msgs"></ul>
+        <div class="gauges">
+          <div class="gauge">
+            <svg viewBox="0 0 120 120" aria-hidden="true">
+              <circle class="g-bg" cx="60" cy="60" r="52"/>
+              <circle class="g-val" id="gCovers" cx="60" cy="60" r="52" stroke-dasharray={RING.toFixed(1)} stroke-dashoffset={ringOffset(initialResult.covers, 400)}/>
+            </svg>
+            <b id="mCovers">{initialResult.covers}</b>
+            <span>{c.scenario.outputs.covers}</span>
+          </div>
+          <div class="gauge">
+            <svg viewBox="0 0 120 120" aria-hidden="true">
+              <circle class="g-bg" cx="60" cy="60" r="52"/>
+              <circle class="g-val" id="gTurns" cx="60" cy="60" r="52" stroke-dasharray={RING.toFixed(1)} stroke-dashoffset={ringOffset(initialResult.turns, 6)}/>
+            </svg>
+            <b id="mTurns">{initialResult.turns}</b>
+            <span>{c.scenario.outputs.turns}</span>
+          </div>
+        </div>
         <div class="metrics">
-          <div><span>{c.scenario.outputs.covers}</span><b id="mCovers">{initialResult.covers}</b></div>
-          <div><span>{c.scenario.outputs.turns}</span><b id="mTurns">{initialResult.turns}</b></div>
           <div><span>{c.scenario.outputs.ticket}</span><b id="mTicket">{initialResult.ticket} €</b></div>
-          <div><span>{c.scenario.outputs.monthly}</span><b id="mMonthly">{initialResult.monthly} €</b></div>
+          <div><span>{c.scenario.outputs.monthly}</span><b id="mMonthly">{money(initialResult.monthly)}</b></div>
         </div>
         <p class="note">{c.scenario.note}</p>
       </div>
     </div>
+  </div>
+  <!-- su telefono: i numeri restano in vista in basso mentre si scelgono le opzioni -->
+  <div class="cfg-dock" id="cfgDock" aria-hidden="true">
+    <div><b id="dScore">{initialResult.score}</b><span>{c.scenario.outputs.score}</span></div>
+    <div><b id="dCovers">{initialResult.covers}</b><span>{c.scenario.outputs.covers}</span></div>
+    <div><b id="dTurns">{initialResult.turns}</b><span>{c.scenario.outputs.turns}</span></div>
+    <div><b id="dMonthly">{money(initialResult.monthly)}</b><span>{c.scenario.outputs.monthly}</span></div>
   </div>
 </section>
 
@@ -349,33 +401,6 @@ const PLAN_REDESIGN_PATHS = {
       ))}
     </ol>
     <p class="note reveal">{c.method.note}</p>
-  </div>
-</section>
-
-<!-- 07 CASO -->
-<section id="caso" class="case">
-  <div class="wrap">
-    <p class="kicker reveal">{c.case.kicker}</p>
-    <h2 class="reveal">{c.case.h2} <span class="muted">{c.case.h2Muted}</span></h2>
-    <div class="case-story">
-      <div class="reveal">
-        <p class="case-label">{c.case.labels.problem}</p>
-        <p>{c.case.problem}</p>
-        <p class="case-label">{c.case.labels.did}</p>
-        <p>{c.case.did}</p>
-        <p class="case-label">{c.case.labels.status}</p>
-        <p>{c.case.status}</p>
-        <p class="note">{c.case.method}</p>
-        <a class="cta" href={caseHref}>{c.case.cta}</a>
-      </div>
-      <table class="kpi-table reveal">
-        <tbody>
-          {c.case.kpis.map((k) => (
-            <tr><th scope="row">{k.label}</th><td>{k.base}</td><td class="arrow">→</td><td class="target">{k.target}</td></tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
   </div>
 </section>
 
@@ -1004,6 +1029,96 @@ const PLAN_REDESIGN_PATHS = {
   }
 
   /* 03 prioridades */
+  /* 03 percorso: quattro tappe collegate da una linea che si disegna quando
+     la sezione entra nello schermo */
+  .path {
+    list-style: none;
+    padding: 0;
+    margin: var(--space-4) 0 0;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-3);
+    position: relative;
+  }
+  .path::before {
+    content: '';
+    position: absolute;
+    left: 1.2rem;
+    right: 1.2rem;
+    top: 1.2rem;
+    height: 2px;
+    background: var(--color-border);
+  }
+  .path::after {
+    content: '';
+    position: absolute;
+    left: 1.2rem;
+    right: 1.2rem;
+    top: 1.2rem;
+    height: 2px;
+    background: var(--color-text);
+    transform-origin: 0 50%;
+    transform: scaleX(0);
+    transition: transform 1.4s cubic-bezier(0.3, 0.9, 0.3, 1) 0.2s;
+  }
+  .path:global(.in)::after {
+    transform: scaleX(1);
+  }
+  .path li {
+    position: relative;
+    display: grid;
+    gap: 0.5rem;
+    align-content: start;
+  }
+  .path .pnum {
+    display: grid;
+    place-items: center;
+    width: 2.4rem;
+    height: 2.4rem;
+    border-radius: 50%;
+    background: var(--color-bg);
+    border: 2px solid var(--color-text);
+    font-weight: var(--weight-bold);
+    color: var(--color-text);
+    font-size: 1rem;
+    transition: background 0.4s calc(var(--i) * 0.3s + 0.3s);
+  }
+  .path:global(.in) .pnum {
+    background: var(--color-accent);
+  }
+  .path h3 {
+    font-size: 1.15rem;
+  }
+  .path p {
+    color: var(--color-text-muted);
+    font-size: 0.95rem;
+    line-height: 1.45;
+  }
+  .case-card {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: var(--space-4);
+    align-items: center;
+    margin-top: var(--space-4);
+    padding: var(--space-4);
+    border-radius: 1.25rem;
+    background: #fff;
+    border: 1px solid var(--color-border);
+  }
+  .case-text {
+    display: grid;
+    gap: 0.6rem;
+    justify-items: start;
+  }
+  .case-text .kicker {
+    margin: 0;
+  }
+  .case-text p {
+    color: var(--color-text-muted);
+  }
+  .case-text b {
+    color: var(--color-text);
+  }
   .priority-list {
     list-style: none;
     padding: 0;
@@ -1048,6 +1163,12 @@ const PLAN_REDESIGN_PATHS = {
   }
 
   /* 04 carta */
+  /* come per la pianta: le colonne si restringono, così le righe di schede
+     e di opzioni scorrono di lato invece di allargare tutta la pagina */
+  .menu-box > *,
+  .cfg > * {
+    min-width: 0;
+  }
   .menu-box {
     display: grid;
     grid-template-columns: 1fr 1.05fr;
@@ -1166,6 +1287,18 @@ const PLAN_REDESIGN_PATHS = {
     margin-left: 0.5rem;
     font-size: 0.9rem;
   }
+  /* il piatto che si è spostato si accende: si vede cosa ha fatto il tocco */
+  .dish.moved {
+    animation: moved 0.9s ease-out;
+  }
+  @keyframes moved {
+    from {
+      background: var(--color-accent);
+    }
+  }
+  .target-card .tk {
+    display: none;
+  }
   .dish.dim {
     opacity: 0.35;
   }
@@ -1222,6 +1355,58 @@ const PLAN_REDESIGN_PATHS = {
     color: var(--color-bg);
     border-radius: 1.25rem;
     padding: var(--space-4);
+    /* resta in vista mentre si scelgono le opzioni (problema 19) */
+    position: sticky;
+    top: 6rem;
+  }
+  .gauges {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-2);
+    margin: var(--space-3) 0;
+  }
+  .gauge {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    gap: 0.4rem;
+    text-align: center;
+  }
+  .gauge svg {
+    width: min(100%, 140px);
+    height: auto;
+    transform: rotate(-90deg);
+  }
+  .g-bg {
+    fill: none;
+    stroke: rgb(246 245 241 / 0.15);
+    stroke-width: 10;
+  }
+  .g-val {
+    fill: none;
+    stroke: var(--color-accent);
+    stroke-width: 10;
+    stroke-linecap: round;
+    transition: stroke-dashoffset 0.6s cubic-bezier(0.3, 0.9, 0.3, 1);
+  }
+  .gauge b {
+    position: absolute;
+    top: calc(min(100%, 140px) / 2 - 0.2rem);
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 1.8rem;
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
+  }
+  .gauge span {
+    font-size: 0.72rem;
+    font-weight: var(--weight-bold);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: rgb(246 245 241 / 0.65);
+  }
+  .cfg-dock {
+    display: none;
   }
   .score {
     display: grid;
@@ -1552,6 +1737,91 @@ const PLAN_REDESIGN_PATHS = {
     }
   }
   @media (max-width: 700px) {
+    .path {
+      grid-template-columns: 1fr;
+    }
+    .path::before,
+    .path::after {
+      left: 1.2rem;
+      right: auto;
+      top: 1.2rem;
+      bottom: 1.2rem;
+      width: 2px;
+      height: auto;
+    }
+    .path::after {
+      transform-origin: 50% 0;
+      transform: scaleY(0);
+    }
+    .path:global(.in)::after {
+      transform: scaleY(1);
+    }
+    .path li {
+      grid-template-columns: 2.4rem 1fr;
+      column-gap: var(--space-2);
+    }
+    .path li p {
+      grid-column: 2;
+    }
+    .case-card {
+      grid-template-columns: 1fr;
+      padding: var(--space-3);
+    }
+    .target-list {
+      grid-auto-flow: column;
+      grid-auto-columns: max-content;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .chips {
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .chips button {
+      flex: none;
+    }
+    .cfg-out {
+      position: static;
+    }
+    .cfg-dock {
+      position: fixed;
+      left: var(--space-1);
+      right: var(--space-1);
+      bottom: calc(var(--space-1) + env(safe-area-inset-bottom, 0px));
+      z-index: 50;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.4rem;
+      padding: 0.6rem 0.7rem;
+      border-radius: 1rem;
+      background: var(--color-text);
+      color: var(--color-bg);
+      box-shadow: 0 10px 30px rgb(20 20 20 / 0.3);
+      transform: translateY(140%);
+      transition: transform 0.35s cubic-bezier(0.3, 0.9, 0.3, 1);
+    }
+    .cfg-dock.show {
+      transform: none;
+    }
+    .cfg-dock div {
+      display: grid;
+      gap: 0.1rem;
+      min-width: 0;
+    }
+    .cfg-dock b {
+      font-size: 1.05rem;
+      color: var(--color-accent);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .cfg-dock span {
+      font-size: 0.6rem;
+      line-height: 1.15;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: rgb(246 245 241 / 0.7);
+    }
     .plan {
       overflow-x: auto;
     }
@@ -1578,6 +1848,15 @@ const PLAN_REDESIGN_PATHS = {
     }
   }
   @media (prefers-reduced-motion: reduce) {
+    .path::after,
+    .path .pnum,
+    .g-val,
+    .cfg-dock {
+      transition: none;
+    }
+    .dish.moved {
+      animation: none;
+    }
     .cue-arrow,
     .hint-dot,
     .seg button {
@@ -1707,6 +1986,9 @@ const PLAN_REDESIGN_PATHS = {
           if (!el) return;
           const dy = (first.get(id) ?? 0) - el.getBoundingClientRect().top;
           if (!dy) return;
+          el.classList.remove('moved');
+          void el.offsetWidth;
+          el.classList.add('moved');
           el.style.transition = 'none';
           el.style.transform = `translateY(${dy}px)`;
           requestAnimationFrame(() =>
@@ -1761,7 +2043,31 @@ const PLAN_REDESIGN_PATHS = {
       set('mTurns', String(r.turns));
       set('mTicket', `${r.ticket} €`);
       set('mMonthly', money(r.monthly));
+      // quadranti: quanto del massimo di riferimento (400 coperti, 6 rotazioni)
+      const ring = (id: string, v: number, max: number) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const len = 2 * Math.PI * 52;
+        el.setAttribute('stroke-dashoffset', (len * (1 - Math.min(1, v / max))).toFixed(1));
+      };
+      ring('gCovers', r.covers, 400);
+      ring('gTurns', r.turns, 6);
+      // barra in basso su telefono
+      set('dScore', String(r.score));
+      set('dCovers', String(r.covers));
+      set('dTurns', String(r.turns));
+      set('dMonthly', money(r.monthly));
     };
+
+    // la barra dei numeri compare solo mentre il configuratore è sullo schermo
+    const dock = document.getElementById('cfgDock');
+    const cfgSection = document.getElementById('configurador');
+    if (dock && cfgSection && 'IntersectionObserver' in window) {
+      new IntersectionObserver(
+        ([e]) => dock.classList.toggle('show', e.isIntersecting && e.intersectionRatio > 0.15),
+        { threshold: [0, 0.15, 0.5] }
+      ).observe(cfgSection);
+    }
     const setValue = (group: string, value: string) => {
       if (group === 'format') choice.format = value as FormatId;
       if (group === 'price') choice.price = Number(value) as PriceId;
