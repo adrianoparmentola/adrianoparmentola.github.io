@@ -18,7 +18,7 @@ Entrambi devono trovare la loro strada **nei primi due schermi** della home.
 
 | Pubblico | Arriva da | Cosa deve trovare subito | Azione |
 |---|---|---|---|
-| Ristoratori | il biglietto: il QR stampa `/sfida` | cosa misura Misuro e perché conviene (dati di Parsa) | compilare il **modulo Google** sulla pagina Sfida |
+| Ristoratori | il biglietto: il QR stampa `/misuro` (pagina Misuro → pagina Sfida) | cosa misura Misuro e perché conviene (dati di Parsa) | compilare il **modulo Google** sulla pagina Sfida |
 | Chi cerca un designer | LinkedIn, CV | chi è Adriano, cosa fa, il CV | aprire progetti o CV |
 
 ## Frase di posizionamento (bozza da confermare)
@@ -71,7 +71,8 @@ densità: più contenuti visivi e più movimento utile, meno vuoto.
 
 - [x] Modulo Google collegato, incorporato nella pagina Sfida
       (`SFIDA_FORM_EMBED_URL` in `src/lib/sfida.ts`)
-- [x] Il QR del biglietto stampa `/sfida`: porta alla pagina Sfida
+- [x] Il QR del biglietto stampa `/misuro`: porta alla pagina Misuro, poi Sfida e modulo.
+      `/sfida` (QR della prima versione) porta ancora alla pagina Sfida
 - [ ] Frase di posizionamento definitiva
 - [ ] Prove da mostrare ai ristoratori oltre al caso Hum.us
 - [x] Referenze tolte dal menu: le citazioni sono già in home

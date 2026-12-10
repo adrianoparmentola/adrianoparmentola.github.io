@@ -6,9 +6,13 @@ export default defineConfig({
   site: 'https://adrianoparmentola.github.io',
   base: '/',
   trailingSlash: 'always',
-  // /sfida è l'indirizzo breve stampato nel QR del biglietto Misuro: porta
-  // alla pagina Sfida (dati, passi, modulo). Vedi docs/brief.md
+  // Indirizzi brevi (docs/brief.md):
+  // /misuro è stampato nel QR del biglietto: porta alla pagina Misuro, da cui
+  //   si passa alla pagina Sfida e al modulo. Cambiando qui la destinazione
+  //   non serve ristampare i biglietti.
+  // /sfida era nel QR della prima versione del biglietto: resta attivo.
   redirects: {
+    '/misuro': '/it/metodo/',
     '/sfida': '/it/sfida/',
   },
   i18n: {
