@@ -9,7 +9,7 @@ export const profile = {
   cvPath: '/cv/Adriano-Parmentola-CV.pdf',
   // Modulo Google per partecipare a Misuro: incollare qui l'indirizzo.
   // Finché è vuoto, i pulsanti aprono un'email con l'oggetto già scritto.
-  misuroFormUrl: '',
+  misuroFormUrl: 'https://forms.gle/s6Hhkg5Q5s9WTdTu6',
   languages: [
     'Inglese (C1) — ESOL Certification',
     'Francese (A2) — Certificazione statale',

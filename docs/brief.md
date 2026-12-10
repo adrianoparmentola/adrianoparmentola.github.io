@@ -18,7 +18,7 @@ Entrambi devono trovare la loro strada **nei primi due schermi** della home.
 
 | Pubblico | Arriva da | Cosa deve trovare subito | Azione |
 |---|---|---|---|
-| Ristoratori | il biglietto, che porta a `/metodo/` | cosa misura Misuro e cosa ci guadagna il locale | compilare il **modulo Google** |
+| Ristoratori | il biglietto: il QR stampa `/sfida`, che porta a `/it/metodo/` | cosa misura Misuro e cosa ci guadagna il locale | compilare il **modulo Google** |
 | Chi cerca un designer | LinkedIn, CV | chi è Adriano, cosa fa, il CV | aprire progetti o CV |
 
 ## Frase di posizionamento (bozza da confermare)
@@ -69,7 +69,9 @@ densità: più contenuti visivi e più movimento utile, meno vuoto.
 
 ## Ancora da decidere
 
-- [ ] Indirizzo del modulo Google (oggi non è collegato da nessuna parte)
+- [x] Modulo Google collegato: https://forms.gle/s6Hhkg5Q5s9WTdTu6
+      (`misuroFormUrl` in `src/lib/profile.ts`)
+- [x] Il QR del biglietto stampa `/sfida`: porta alla pagina Misuro
 - [ ] Frase di posizionamento definitiva
 - [ ] Prove da mostrare ai ristoratori oltre al caso Hum.us
-- [ ] Referenze: unite alla home o tolte dal menu
+- [x] Referenze tolte dal menu: le citazioni sono già in home
