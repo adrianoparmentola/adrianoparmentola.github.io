@@ -1,18 +1,12 @@
-// Destinazione dell'azione principale di Misuro: il modulo Google, oppure
-// un'email con l'oggetto già scritto finché il modulo non è collegato.
-import { profile } from './profile';
+// Destinazione dell'azione principale di Misuro: la pagina Sfida, che porta
+// la prova (dati di Parsa), i passi e il modulo Google incorporato.
+// L'indirizzo del modulo vive in un solo punto: SFIDA_FORM_EMBED_URL in
+// src/lib/sfida.ts.
 import type { Lang } from '../i18n/ui';
 
-const SUBJECT: Record<Lang, string> = {
-  en: 'Misuro: I want to take part',
-  it: 'Misuro: voglio partecipare',
-  es: 'Misuro: quiero participar',
-};
-
 export function misuroJoinHref(lang: Lang): string {
-  if (profile.misuroFormUrl) return profile.misuroFormUrl;
-  return `mailto:${profile.email}?subject=${encodeURIComponent(SUBJECT[lang])}`;
+  return `/${lang}/sfida/`;
 }
 
-/** Il modulo si apre in una scheda nuova; l'email no. */
-export const misuroJoinIsExternal = () => Boolean(profile.misuroFormUrl);
+/** La pagina Sfida è interna al sito: si apre nella stessa scheda. */
+export const misuroJoinIsExternal = () => false;

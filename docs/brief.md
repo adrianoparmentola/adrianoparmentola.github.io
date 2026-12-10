@@ -18,7 +18,7 @@ Entrambi devono trovare la loro strada **nei primi due schermi** della home.
 
 | Pubblico | Arriva da | Cosa deve trovare subito | Azione |
 |---|---|---|---|
-| Ristoratori | il biglietto: il QR stampa `/sfida`, che porta a `/it/metodo/` | cosa misura Misuro e cosa ci guadagna il locale | compilare il **modulo Google** |
+| Ristoratori | il biglietto: il QR stampa `/sfida` | cosa misura Misuro e perché conviene (dati di Parsa) | compilare il **modulo Google** sulla pagina Sfida |
 | Chi cerca un designer | LinkedIn, CV | chi è Adriano, cosa fa, il CV | aprire progetti o CV |
 
 ## Frase di posizionamento (bozza da confermare)
@@ -39,8 +39,8 @@ Ogni pezzo viene da testi già pubblicati sul sito; nulla è inventato.
 
 ## Regole per chi costruisce
 
-1. **Una CTA principale per pagina.** Su `/metodo/` è il modulo Google; le
-   altre azioni sono link secondari.
+1. **Una CTA principale per pagina.** Su home, `/metodo/` e caso Hum.us porta
+   alla pagina Sfida, che ospita il modulo; le altre azioni sono link secondari.
 2. **Le etichette dicono l'azione e il guadagno** ("Calcola quanti coperti
    perdi"), mai "Scopri di più".
 3. **Nessuna sezione più alta dello schermo**, e la successiva si intravede
@@ -69,9 +69,9 @@ densità: più contenuti visivi e più movimento utile, meno vuoto.
 
 ## Ancora da decidere
 
-- [x] Modulo Google collegato: https://forms.gle/s6Hhkg5Q5s9WTdTu6
-      (`misuroFormUrl` in `src/lib/profile.ts`)
-- [x] Il QR del biglietto stampa `/sfida`: porta alla pagina Misuro
+- [x] Modulo Google collegato, incorporato nella pagina Sfida
+      (`SFIDA_FORM_EMBED_URL` in `src/lib/sfida.ts`)
+- [x] Il QR del biglietto stampa `/sfida`: porta alla pagina Sfida
 - [ ] Frase di posizionamento definitiva
 - [ ] Prove da mostrare ai ristoratori oltre al caso Hum.us
 - [x] Referenze tolte dal menu: le citazioni sono già in home
