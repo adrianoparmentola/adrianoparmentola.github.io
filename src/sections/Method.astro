@@ -7,6 +7,7 @@ import { methodCopy, HOTSPOTS_TODAY, HOTSPOTS_REDESIGN, DISH_PRICE, type MenuGro
 import { buildScene, ZONE_IDS } from '../lib/method-scene';
 import { evaluate, FORMAT_IDS, LOCATION_IDS, TARGET_IDS, PRICE_IDS, type Choice } from '../lib/method-scenario';
 import type { Lang } from '../i18n/ui';
+import { misuroJoinHref, misuroJoinIsExternal } from '../lib/misuro';
 
 interface Props {
   lang: Lang;
@@ -16,6 +17,10 @@ const { lang } = Astro.props;
 const c = methodCopy[lang];
 const scene = buildScene({ sign: c.scene.sign, menu: c.scene.board });
 const caseHref = `/${lang}/projects/humus/`;
+// Azione principale della pagina: partecipare (modulo Google, o email finché
+// il modulo non è collegato). Una sola, ripetuta in apertura e in chiusura.
+const join = misuroJoinHref(lang);
+const joinExt = misuroJoinIsExternal() ? { target: '_blank', rel: 'noopener' } : {};
 const initialGroup = c.menu.groups[0];
 
 // Configuratore: stato iniziale. Il formato arriva anche dai tag dell'hero.
@@ -66,11 +71,16 @@ const PLAN_REDESIGN_PATHS = {
       <h1 class="reveal">{c.hero.h1} <span class="muted">{c.hero.h1Muted}</span></h1>
       <p class="lead reveal">{c.hero.lead}</p>
       <div class="cta-row reveal">
-        <a class="cta primary" href="#recorrido">{c.hero.cta}</a>
-        <a class="cta" href={`/${lang}/contact/`}>{c.hero.ctaSecondary}</a>
+        <a class="cta primary" href={join} {...joinExt}>{c.hero.cta} →</a>
+        <a class="cta" href="#faq">{c.hero.ctaSecondary}</a>
       </div>
     </div>
-    <div class="tags reveal" aria-labelledby="tags-label">
+    <div class="hero-side reveal">
+    <figure class="hero-video">
+      <video src="/videos/humus-bar-720.mp4" muted loop playsinline autoplay preload="metadata" aria-hidden="true"></video>
+      <figcaption>Hum.us Space Bononia</figcaption>
+    </figure>
+    <div class="tags" aria-labelledby="tags-label">
       <p class="kicker" id="tags-label">{c.hero.tagsLabel}</p>
       <div class="tag-list">
         {FORMAT_IDS.map((f) => (
@@ -78,7 +88,9 @@ const PLAN_REDESIGN_PATHS = {
         ))}
       </div>
     </div>
+    </div>
   </div>
+  <a class="scroll-cue" href="#recorrido"><span>{c.hero.scroll}</span><span class="cue-arrow" aria-hidden="true">↓</span></a>
 </section>
 
 <!-- 01 RECORRIDO -->
@@ -89,7 +101,7 @@ const PLAN_REDESIGN_PATHS = {
     <p class="lead reveal">{c.journey.lead}</p>
     <div class="flow-grid">
       <div class="reveal">
-        <div class="seg" role="group" aria-label={c.journey.kicker}>
+        <div class="seg" id="seg" role="group" aria-label={c.journey.kicker}>
           <button type="button" class="on" data-s="hoy">{c.journey.legend[0]}</button>
           <button type="button" data-s="dsp">{c.journey.legend[1]}</button>
         </div>
@@ -171,6 +183,7 @@ const PLAN_REDESIGN_PATHS = {
     <p class="lead reveal">{c.scene.lead}</p>
     <div class="scene-grid">
       <div class="scene-wrap reveal" id="sceneWrap" data-active="journey">
+        <span class="scene-hint" aria-hidden="true"><span class="hint-dot"></span>{c.scene.hint}</span>
         <svg viewBox="0 0 520 400" role="img" aria-label={c.scene.h2} class="scene">
           <polygon class="floor" points={scene.floor}/>
           {scene.parts.map((p) => (
@@ -384,7 +397,7 @@ const PLAN_REDESIGN_PATHS = {
 </section>
 
 <!-- 09 FAQ -->
-<section>
+<section id="faq">
   <div class="wrap">
     <p class="kicker reveal">{c.faq.kicker}</p>
     <h2 class="reveal">{c.faq.h2}</h2>
@@ -412,8 +425,8 @@ const PLAN_REDESIGN_PATHS = {
       </div>
     </div>
     <div class="reveal">
-      <a class="cta primary" id="mailBtn" href={`mailto:adrianoparmentola03@gmail.com?subject=${encodeURIComponent(c.contact.subject)}`}>{c.contact.cta}</a>
-      <p class="note">adrianoparmentola03@gmail.com</p>
+      <a class="cta primary" href={join} {...joinExt}>{c.hero.cta} →</a>
+      <p class="note"><a id="mailBtn" href={`mailto:adrianoparmentola03@gmail.com?subject=${encodeURIComponent(c.contact.subject)}`}>{c.contact.cta}</a> · adrianoparmentola03@gmail.com</p>
     </div>
   </div>
 </section>
@@ -433,8 +446,10 @@ const PLAN_REDESIGN_PATHS = {
     margin: 0 auto;
     padding: 0 var(--space-4);
   }
+  /* meno vuoto fra un capitolo e l'altro: le sezioni restano più vicine
+     all'altezza dello schermo (test utente, problemi 6 e 14) */
   section {
-    padding: var(--space-12) 0;
+    padding: var(--space-8) 0;
     border-top: 1px solid var(--color-border);
   }
   .hero {
@@ -482,7 +497,8 @@ const PLAN_REDESIGN_PATHS = {
     margin: 0;
   }
   h1 {
-    font-size: var(--text-h1);
+    /* più piccolo di prima: pulsanti e video stanno nel primo schermo */
+    font-size: clamp(2.4rem, 1.3rem + 3.6vw, 4.8rem);
     letter-spacing: -0.03em;
     line-height: 0.98;
     margin-bottom: var(--space-3);
@@ -551,9 +567,67 @@ const PLAN_REDESIGN_PATHS = {
   /* hero */
   .hero-grid {
     display: grid;
-    grid-template-columns: 1.2fr 0.9fr;
+    grid-template-columns: 1.15fr 1fr;
     gap: var(--space-6);
     align-items: center;
+  }
+  .hero-side {
+    display: grid;
+    gap: var(--space-2);
+  }
+  /* la prova prima delle parole: il servizio vero, in movimento */
+  .hero-video {
+    position: relative;
+    margin: 0;
+    border-radius: 1.25rem;
+    overflow: hidden;
+    aspect-ratio: 16 / 9;
+    background: var(--color-text);
+  }
+  .hero-video video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .hero-video figcaption {
+    position: absolute;
+    left: 0.8rem;
+    bottom: 0.7rem;
+    font-size: var(--text-meta);
+    font-weight: var(--weight-bold);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #fff;
+    background: rgb(20 20 20 / 0.55);
+    padding: 0.25rem 0.6rem;
+    border-radius: 999px;
+  }
+  .scroll-cue {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    width: max-content;
+    margin: var(--space-4) auto 0;
+    font-size: var(--text-meta);
+    font-weight: var(--weight-bold);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--color-text-muted);
+  }
+  .cue-arrow {
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 50%;
+    border: 1px solid currentColor;
+    animation: cue 1.8s ease-in-out infinite;
+  }
+  @keyframes cue {
+    50% {
+      transform: translateY(5px);
+    }
   }
   .hero .lead {
     margin-bottom: var(--space-4);
@@ -561,7 +635,7 @@ const PLAN_REDESIGN_PATHS = {
   .tags {
     border: 1px solid var(--color-border);
     border-radius: 1.25rem;
-    padding: var(--space-4);
+    padding: var(--space-3);
     background: #fff;
   }
   .tags .kicker {
@@ -597,6 +671,11 @@ const PLAN_REDESIGN_PATHS = {
     margin-top: var(--space-4);
     align-items: start;
   }
+  /* le colonne possono restringersi: la pianta scorre dentro la sua cornice
+     invece di allargare tutta la riga */
+  .flow-grid > * {
+    min-width: 0;
+  }
   .seg {
     display: inline-flex;
     border: 1px solid var(--color-text);
@@ -605,11 +684,9 @@ const PLAN_REDESIGN_PATHS = {
     margin-bottom: var(--space-2);
   }
   .seg button {
-    font-size: var(--text-meta);
+    font-size: 0.95rem;
     font-weight: var(--weight-bold);
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    padding: 0.55rem 1.1rem;
+    padding: 0.75rem 1.3rem;
     border: 0;
     background: transparent;
     color: var(--color-text);
@@ -618,6 +695,18 @@ const PLAN_REDESIGN_PATHS = {
   .seg button.on {
     background: var(--color-text);
     color: var(--color-bg);
+  }
+  .seg button[data-s='dsp']:not(.on) {
+    background: var(--color-accent);
+    animation: nudge 1.8s ease-in-out infinite;
+  }
+  .seg[data-seen] button {
+    animation: none;
+  }
+  @keyframes nudge {
+    50% {
+      box-shadow: inset 0 0 0 3px var(--color-text);
+    }
   }
   .plan {
     background: #fff;
@@ -826,8 +915,39 @@ const PLAN_REDESIGN_PATHS = {
   .tone-person .f-y {
     fill: #1f1f1f;
   }
-  .scene-wrap[data-active] .part.zone:not(.is-active) {
-    opacity: 0.35;
+  /* prima le zone non scelte erano sbiadite al 35% e sembravano spente:
+     ora restano piene, con il puntatore e un'evidenza al passaggio */
+  .part.zone {
+    cursor: pointer;
+  }
+  .part.zone:not(.is-active):hover .f-top {
+    fill: #e4ffa6;
+  }
+  .scene-wrap {
+    position: relative;
+  }
+  .scene-hint {
+    position: absolute;
+    top: 0.8rem;
+    left: 0.8rem;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.35rem 0.75rem;
+    border-radius: 999px;
+    background: var(--color-text);
+    color: var(--color-bg);
+    font-size: var(--text-meta);
+    font-weight: var(--weight-bold);
+    pointer-events: none;
+  }
+  .hint-dot {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background: var(--color-accent);
+    animation: breathe 2.2s ease-out infinite;
   }
   .part.is-active .f-top {
     fill: #c6ff3d;
@@ -1431,6 +1551,17 @@ const PLAN_REDESIGN_PATHS = {
       padding: var(--space-8) 0;
     }
   }
+  @media (max-width: 700px) {
+    .plan {
+      overflow-x: auto;
+    }
+    .plan svg {
+      min-width: 620px;
+    }
+    .lbl {
+      font-size: 14px;
+    }
+  }
   @media (max-width: 560px) {
     .wrap {
       padding: 0 16px;
@@ -1447,6 +1578,11 @@ const PLAN_REDESIGN_PATHS = {
     }
   }
   @media (prefers-reduced-motion: reduce) {
+    .cue-arrow,
+    .hint-dot,
+    .seg button {
+      animation: none !important;
+    }
     .dot {
       animation: none;
     }
@@ -1497,6 +1633,7 @@ const PLAN_REDESIGN_PATHS = {
       const btns = seg.querySelectorAll<HTMLButtonElement>('button');
       btns.forEach((b) =>
         b.addEventListener('click', () => {
+          seg.dataset.seen = '1';
           const s = b.dataset.s ?? 'hoy';
           plan.setAttribute('data-state', s);
           btns.forEach((x) => x.classList.toggle('on', x === b));
@@ -1505,6 +1642,14 @@ const PLAN_REDESIGN_PATHS = {
           });
         })
       );
+    }
+
+    // video dell'hero: fermo per chi riduce le animazioni
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      root.querySelectorAll<HTMLVideoElement>('.hero-video video').forEach((v) => {
+        v.removeAttribute('autoplay');
+        v.pause();
+      });
     }
 
     // 02 zonas 3D
